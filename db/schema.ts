@@ -1,4 +1,4 @@
-import { pgTable, serial, text, varchar, integer, timestamp, boolean, jsonb } from "drizzle-orm/pg-core";
+import { pgTable, serial, text, varchar, integer, timestamp, boolean, jsonb, uniqueIndex } from "drizzle-orm/pg-core";
 
 export const places = pgTable("places", {
     id: serial("id").primaryKey(),
@@ -164,9 +164,54 @@ export const bookings = pgTable("bookings", {
     paymentStatus: varchar("payment_status", { length: 32 }).notNull().default("unpaid"),
     customerNotes: text("customer_notes"),
     adminNotes: text("admin_notes"),
+    /** Secret in the customer's private link. Null on requests from before the redesign. */
+    accessToken: varchar("access_token", { length: 64 }),
+    /** What the operator wrote alongside the price. */
+    quoteMessage: text("quote_message"),
+    /** Last day the quote stands, as YYYY-MM-DD. */
+    quoteExpires: varchar("quote_expires", { length: 10 }),
     createdAt: timestamp("created_at").defaultNow().notNull(),
     updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
 export type Booking = typeof bookings.$inferSelect;
 export type NewBooking = typeof bookings.$inferInsert;
+
+/** What happened to a booking and when, shown to the operator and the customer. */
+export const booking_events = pgTable("booking_events", {
+    id: serial("id").primaryKey(),
+    bookingId: integer("booking_id").notNull().references(() => bookings.id, { onDelete: "cascade" }),
+    /** "customer" or "team" */
+    actor: varchar("actor", { length: 20 }).notNull(),
+    summary: text("summary").notNull(),
+    message: text("message"),
+    /** Internal events are never shown to the customer. */
+    internal: boolean("internal").notNull().default(false),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+export type BookingEvent = typeof booking_events.$inferSelect;
+
+/** Messages from the contact page. */
+export const enquiries = pgTable("enquiries", {
+    id: serial("id").primaryKey(),
+    name: varchar("name", { length: 160 }).notNull(),
+    email: varchar("email", { length: 254 }).notNull(),
+    topic: varchar("topic", { length: 60 }).notNull(),
+    message: text("message").notNull(),
+    handled: boolean("handled").notNull().default(false),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+export type Enquiry = typeof enquiries.$inferSelect;
+
+/** Operator changes to stays and activities defined in lib/catalog. */
+export const catalog_overrides = pgTable("catalog_overrides", {
+    id: serial("id").primaryKey(),
+    kind: varchar("kind", { length: 20 }).notNull(), // "stay" | "activity"
+    slug: varchar("slug", { length: 120 }).notNull(),
+    /** USD. Null means "priced in the quote". */
+    priceLow: integer("price_low"),
+    priceHigh: integer("price_high"),
+    imageUrl: text("image_url"),
+    hidden: boolean("hidden").notNull().default(false),
+    updatedAt: timestamp("updated_at").defaultNow().notNull(),
+}, (table) => [uniqueIndex("catalog_overrides_kind_slug").on(table.kind, table.slug)]);

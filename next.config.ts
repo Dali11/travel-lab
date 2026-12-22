@@ -1,33 +1,46 @@
 import type { NextConfig } from "next";
 
-/**
- * Remote image hosts.
- *
- * `next/image` requires an allowlist before it will optimise a remote URL. The
- * photograph manifest (data/photos.json) currently resolves to Wikimedia
- * Commons and Unsplash; Vercel Blob is still permitted for operator uploads.
- *
- * If the manifest is later moved to a CMS or CDN, add that hostname here and
- * nothing else in the app needs to change — components/travel/Photo.tsx is the
- * only place that renders a remote image, and it validates against the same
- * list.
- */
-const remotePatterns = [
-  { protocol: "https" as const, hostname: "images.unsplash.com" },
-  { protocol: "https" as const, hostname: "*.public.blob.vercel-storage.com" },
-  { protocol: "https" as const, hostname: "br-morning-resonance-b9ys3mbr.storage.c-7.eu-central-1.aws.neon.tech" },
-];
-
 const nextConfig: NextConfig = {
   images: {
-    remotePatterns,
-    // WebP everywhere. Every photograph on this site is a large landscape
-    // image, so AVIF would be nice but WebP is the safe floor across browsers.
+    // Photos of lodges added in the admin area are shown unoptimised, so no
+    // remote hosts need to be listed here. The site's own photos are in /public.
     formats: ["image/webp"],
-    // Limit image optimisation widths to reduce bandwidth and processing.
-    // The largest configured width is 1600px.
-    deviceSizes: [640, 750, 1080, 1200, 1600],
-    imageSizes: [64, 96, 128, 256, 384],
+    deviceSizes: [640, 828, 1200, 1600, 2000],
+    imageSizes: [96, 160, 256, 384],
+  },
+  /** Addresses from before the redesign. */
+  async redirects() {
+    const old: Record<string, string> = {
+      "likoma": "likoma-island", "mount-mulanje": "mulanje", "liwonde-national-park": "liwonde", "nyika-national-park": "nyika",
+      "zomba-plateau": "zomba", "mua-mission": "dedza", "lake-malawi-national-park": "cape-maclear",
+    };
+    const moved = (source: string, destination: string) => ({ source, destination, permanent: true });
+    return [
+      ...Object.entries(old).map(([from, to]) => moved(`/places/${from}`, `/destinations/${to}`)),
+      ...["cape-maclear", "nkhata-bay", "salima", "livingstonia", "dedza", "lilongwe", "blantyre"].map((s) => moved(`/places/${s}`, `/destinations/${s}`)),
+      moved("/places/:slug*", "/destinations"),
+      moved("/discover", "/destinations"),
+      moved("/map", "/destinations"),
+      moved("/hotels/pumulani-lodge", "/stays/pumulani"),
+      moved("/hotels/zomba-forest-lodge", "/stays/zomba-forest-lodge"),
+      moved("/hotels/:slug*", "/stays"),
+      moved("/experiences/:slug*", "/activities"),
+      moved("/flights", "/guide"),
+    ];
+  },
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: [
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "X-Frame-Options", value: "DENY" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+        ],
+      },
+      // The booking address holds the customer's private key.
+      { source: "/booking/:path*", headers: [{ key: "Referrer-Policy", value: "no-referrer" }] },
+    ];
   },
 };
 

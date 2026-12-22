@@ -1,0 +1,94 @@
+import { LAKES_PATH, LAND_PATH, MAP_VIEWBOX, project } from "@/lib/catalog/geo";
+import type { Destination, Gateway } from "@/lib/catalog/types";
+
+type Props = {
+  destinations: Destination[];
+  /** Destination slugs in travel order. Draws the route and numbers the stops. */
+  route?: string[];
+  start?: Gateway;
+  end?: Gateway;
+  /** Highlighted place, on the explorer. */
+  selected?: string | null;
+  onSelect?: (slug: string) => void;
+  tone?: "dark" | "light";
+  /** "all" names every place, "route" only those on the route. */
+  labels?: "all" | "route" | "none";
+  /** Show only the area around the selected place, for small locator maps. */
+  zoom?: boolean;
+  className?: string;
+  title: string;
+};
+
+/** Labels sit to the left of these places, to keep them off the lake or each other. */
+const LEFT = new Set(["lilongwe", "nyika", "majete", "dedza", "nkhotakota", "blantyre", "salima", "nkhata-bay"]);
+const NUDGE: Record<string, number> = { thyolo: 9, blantyre: -5, salima: -4, livingstonia: 4, nyika: -2 };
+
+export function MalawiMap({ destinations, route = [], start, end, selected, onSelect, tone = "light", labels = "all", zoom = false, className = "", title }: Props) {
+  const dark = tone === "dark";
+  const at = (slug: string) => {
+    const d = destinations.find((x) => x.slug === slug);
+    return d ? project(d.lat, d.lng) : null;
+  };
+  const path = (route.length ? [start, ...route, end] : [])
+    .filter((slug): slug is string => Boolean(slug))
+    .filter((slug, i, all) => slug !== all[i - 1])
+    .map(at)
+    .filter((p): p is { x: number; y: number } => p !== null);
+  // A place visited twice keeps both numbers.
+  const stopNumbers = (slug: string) => route.flatMap((s, i) => (s === slug ? [i + 1] : [])).join(", ");
+
+  const centre = zoom && selected ? at(selected) : null;
+  const viewBox = centre ? `${centre.x - 95} ${centre.y - 95} 190 190` : MAP_VIEWBOX;
+  const type = labels === "route" ? 19 : 15;
+
+  return (
+    <svg viewBox={viewBox} role={onSelect ? "group" : "img"} aria-label={title} className={className} style={{ fontStretch: "100%" }}>
+      <path d={LAND_PATH} fill={dark ? "#0b4660" : "#dcebef"} stroke={dark ? "#3a7089" : "#a9c3cd"} strokeWidth="1.2" />
+      <path d={LAKES_PATH} fill={dark ? "#1f8fb8" : "#5fb0cb"} />
+      {path.length > 1 && (
+        <polyline points={path.map((p) => `${p.x},${p.y}`).join(" ")} fill="none" stroke={dark ? "#ffc629" : "#062a3d"} strokeWidth="3" strokeLinejoin="round" strokeLinecap="round" strokeDasharray="1 7" />
+      )}
+      {destinations.map((d) => {
+        const p = project(d.lat, d.lng);
+        const number = stopNumbers(d.slug);
+        const isSelected = selected === d.slug;
+        const highlighted = Boolean(number) || isSelected;
+        if (labels === "none" && !highlighted) return null;
+        const named = labels === "all" || highlighted;
+        const left = LEFT.has(d.slug);
+        const r = number ? 11 : isSelected ? 9 : 5;
+        const name = d.name.replace(" National Park", "").replace(" Wildlife Reserve", "").replace(" tea country", "").replace("Mount ", "").replace(" and Senga Bay", "").replace(" and Mua", "").replace(" Plateau", "").replace(" Island", "");
+        return (
+          <g
+            key={d.slug}
+            {...(onSelect && {
+              className: "map-place",
+              role: "button",
+              tabIndex: 0,
+              "aria-label": d.name,
+              "aria-pressed": isSelected,
+              onClick: () => onSelect(d.slug),
+              onKeyDown: (e: React.KeyboardEvent) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  onSelect(d.slug);
+                }
+              },
+            })}
+          >
+            {onSelect && <circle cx={p.x} cy={p.y} r="19" fill="transparent" />}
+            {onSelect && <circle className="map-ring" cx={p.x} cy={p.y} r="15" fill="none" stroke={dark ? "#fff" : "#062a3d"} strokeWidth="2.5" opacity="0" />}
+            <circle cx={p.x} cy={p.y} r={r} fill={highlighted ? "#ffc629" : dark ? "#fff" : "#0b5a7a"} stroke={dark ? "#062a3d" : "#fff"} strokeWidth="2" />
+            {number && <text x={p.x} y={p.y + 4.4} textAnchor="middle" fontSize={number.length > 1 ? 9 : 12.5} fontWeight="750" fill="#0b2230">{number}</text>}
+            {named && labels !== "none" && (
+              <text x={left ? p.x - r - 5 : p.x + r + 5} y={p.y + 5 + (NUDGE[d.slug] ?? 0)} textAnchor={left ? "end" : "start"} fontSize={type} fontWeight={highlighted ? 700 : 550}
+                fill={dark ? "#fff" : "#0b2230"} stroke={dark ? "#0b3a50" : "#fff"} strokeWidth="3.5" paintOrder="stroke" strokeLinejoin="round">
+                {name}
+              </text>
+            )}
+          </g>
+        );
+      })}
+    </svg>
+  );
+}

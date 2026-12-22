@@ -1,30 +1,21 @@
-import { createRequire } from "module";
+import { randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
 
-// `node:crypto` is an ESM namespace under `@types/node`, and its named exports
-// (`randomBytes`, `timingSafeEqual`) are not consistently visible through a
-// namespace import. `createRequire` gives us the real CommonJS module where all
-// of them are present.
-const require = createRequire(import.meta.url);
-const crypto = require("node:crypto");
+export const MIN_PASSWORD_LENGTH = 12;
 
-const MIN_PASSWORD_LENGTH = 16;
-
-/** Hash a password using scrypt (memory-hard KDF). Never store the plaintext. */
-export async function hashPassword(password: string): Promise<string> {
-  if (typeof password !== "string" || password.length < MIN_PASSWORD_LENGTH) {
-    throw new Error(`Password must be a string of at least ${MIN_PASSWORD_LENGTH} characters.`);
+/** Hash a password with scrypt, stored as `salt:hash`. */
+export function hashPassword(password: string): string {
+  if (password.length < MIN_PASSWORD_LENGTH) {
+    throw new Error(`The password must be at least ${MIN_PASSWORD_LENGTH} characters long.`);
   }
-  const salt = crypto.randomBytes(16).toString("hex");
-  const derived = crypto.scryptSync(password, salt, 64);
-  const hash = Buffer.from(derived).toString("hex");
-  return `${salt}:${hash}`;
+  const salt = randomBytes(16).toString("hex");
+  return `${salt}:${scryptSync(password, salt, 64).toString("hex")}`;
 }
 
-/** Verify a password against a stored `salt:hash` string, in constant time. */
-export async function verifyPassword(password: string, stored: string): Promise<boolean> {
+/** Compare in constant time. False for anything not written by hashPassword. */
+export function verifyPassword(password: string, stored: string): boolean {
   const [salt, hash] = stored.split(":");
   if (!salt || !hash) return false;
-  const derived = crypto.scryptSync(password, salt, 64);
   const expected = Buffer.from(hash, "hex");
-  return crypto.timingSafeEqual(Buffer.from(derived), expected);
+  const actual = scryptSync(password, salt, 64);
+  return expected.length === actual.length && timingSafeEqual(actual, expected);
 }

@@ -1,129 +1,109 @@
-import { randomBytes } from "node:crypto";
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 import { getDb } from "@/db";
-import { bookings } from "@/db/schema";
+import { booking_events, bookings } from "@/db/schema";
+import { bookingUrl, newReference, newToken, type BookingSnapshot } from "@/lib/bookings";
+import { getCatalog } from "@/lib/catalog/server";
+import { formatDate, monthOf, MONTHS } from "@/lib/dates";
+import { MAX_NIGHTS, parseDraft } from "@/lib/draft";
+import { sendEmail, teamInbox } from "@/lib/email";
+import { estimate, money } from "@/lib/pricing";
+import { clientIp, tooMany } from "@/lib/rate-limit";
+import { SITE_URL } from "@/lib/site";
+import { clean, isEmail, isPhone } from "@/lib/text";
 
-export const runtime = "nodejs";
-
-const MAX_BODY_BYTES = 32_000;
-
-function cleanString(value: unknown, maxLength: number): string {
-  return typeof value === "string" ? value.trim().slice(0, maxLength) : "";
-}
+const fail = (error: string, status = 400) => NextResponse.json({ error }, { status });
 
 export async function POST(request: Request) {
+  const text = await request.text();
+  if (text.length > 32_000) return fail("This request is too large to send. Shorten your notes and try again.", 413);
+
+  let body: Record<string, unknown>;
   try {
-    const contentLength = Number(request.headers.get("content-length") || 0);
+    body = JSON.parse(text);
+    if (!body || typeof body !== "object") throw new Error();
+  } catch {
+    return fail("The request could not be read. Reload the page and try again.");
+  }
 
-    if (contentLength > MAX_BODY_BYTES) {
-      return NextResponse.json(
-        { error: "Your booking request is too large." },
-        { status: 413 },
-      );
-    }
+  // A field people never see. Only scripts fill it in.
+  if (clean(body.website, 100)) return fail("The request could not be read. Reload the page and try again.");
 
-    const body = await request.json();
+  const name = clean(body.name, 160);
+  const email = clean(body.email, 254).toLowerCase();
+  const phone = clean(body.phone, 40);
+  const notes = clean(body.notes, 2000);
+  if (name.length < 2) return fail("Enter your full name.");
+  if (!isEmail(email)) return fail("Enter an email address we can send the quote to.");
+  if (!isPhone(phone)) return fail("Enter a phone number, including the country code.");
 
-    const customerName = cleanString(body.customerName, 160);
-    const customerEmail = cleanString(body.customerEmail, 254).toLowerCase();
-    const customerPhone = cleanString(body.customerPhone, 40);
-    const startDate = cleanString(body.startDate, 10);
-    const travelMonth = cleanString(body.travelMonth, 30);
-    const travellerCount = Number(body.travellerCount);
-    const tripDurationDays = Number(body.tripDurationDays);
-    const budget = body.budgetPerPersonUsd;
-    const budgetPerPersonUsd =
-      budget === null || budget === undefined || budget === ""
-        ? null
-        : Number(budget);
-    const interests = Array.isArray(body.interests)
-      ? body.interests
-          .filter((item: unknown): item is string => typeof item === "string")
-          .slice(0, 20)
-          .map((item: string) => item.slice(0, 80))
-      : [];
-    const itinerary =
-      body.itinerary &&
-      typeof body.itinerary === "object" &&
-      !Array.isArray(body.itinerary)
-        ? body.itinerary
-        : null;
-    const customerNotes = cleanString(body.customerNotes, 2000);
+  const catalog = await getCatalog();
+  const draft = parseDraft(body.draft, catalog);
+  if (!draft || draft.stops.length === 0) return fail("Add at least one stop to your trip first.");
+  if (!draft.startDate) return fail("Choose a start date that is today or later.");
 
-    if (
-      customerName.length < 2 ||
-      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customerEmail) ||
-      customerPhone.length < 5 ||
-      !/^\d{4}-\d{2}-\d{2}$/.test(startDate) ||
-      !Number.isFinite(Date.parse(`${startDate}T00:00:00Z`)) ||
-      travelMonth.length === 0 ||
-      !Number.isInteger(travellerCount) ||
-      travellerCount < 1 ||
-      travellerCount > 30 ||
-      !Number.isInteger(tripDurationDays) ||
-      tripDurationDays < 1 ||
-      tripDurationDays > 90 ||
-      (budgetPerPersonUsd !== null &&
-        (!Number.isInteger(budgetPerPersonUsd) ||
-          budgetPerPersonUsd < 0 ||
-          budgetPerPersonUsd > 1000000)) ||
-      !itinerary
-    ) {
-      return NextResponse.json(
-        { error: "Please check your contact details and trip information." },
-        { status: 400 },
-      );
-    }
+  const priced = estimate(draft, catalog);
+  if (priced.nights > MAX_NIGHTS) return fail(`Trips can be up to ${MAX_NIGHTS} nights. Shorten yours, or contact us about a longer one.`);
 
-    const reference = `TL-${Date.now().toString(36).toUpperCase()}-${randomBytes(3).toString("hex").toUpperCase()}`;
+  if (tooMany(`booking:${clientIp(request.headers)}`, 6, 60 * 60 * 1000)) {
+    return fail("Too many requests from your connection. Try again in an hour.", 429);
+  }
 
-    const [booking] = await getDb()
-      .insert(bookings)
-      .values({
-        reference,
-        customerName,
-        customerEmail,
-        customerPhone,
-        startDate,
-        travellerCount,
-        tripDurationDays,
-        travelMonth,
-        budgetPerPersonUsd,
-        interests,
-        itinerary,
-        // Never trust a client-submitted total. The final quote is set after
-        // supplier availability and pricing have been verified.
-        estimatedTotalUsd: null,
-        finalTotalUsd: null,
-        status: "pending",
-        supplierConfirmed: false,
-        paymentStatus: "unpaid",
-        customerNotes: customerNotes || null,
-      })
-      .returning({
-        reference: bookings.reference,
-        status: bookings.status,
-        createdAt: bookings.createdAt,
-      });
+  const snapshot: BookingSnapshot = {
+    version: 2,
+    draft,
+    estimate: priced,
+    stops: draft.stops.map((stop) => ({
+      place: catalog.destinations.find((d) => d.slug === stop.destination)!.name,
+      stay: catalog.stays.find((s) => s.slug === stop.stay)?.name ?? null,
+      nights: stop.nights,
+      activities: stop.activities.map((slug) => catalog.activities.find((a) => a.slug === slug)!.name),
+    })),
+  };
 
-    return NextResponse.json(
-      {
-        success: true,
-        booking,
-        message:
-          "Your trip request has been received. We will confirm availability and final pricing before requesting payment.",
-      },
-      { status: 201 },
-    );
+  try {
+    const booking = await getDb().transaction(async (tx) => {
+      const [row] = await tx
+        .insert(bookings)
+        .values({
+          reference: newReference(),
+          accessToken: newToken(),
+          customerName: name,
+          customerEmail: email,
+          customerPhone: phone,
+          customerNotes: notes || null,
+          startDate: draft.startDate,
+          travellerCount: draft.adults + draft.children,
+          tripDurationDays: priced.nights + 1,
+          travelMonth: MONTHS[monthOf(draft.startDate) - 1],
+          interests: [],
+          itinerary: snapshot,
+          estimatedTotalUsd: priced.total,
+        })
+        .returning();
+      await tx.insert(booking_events).values({ bookingId: row.id, actor: "customer", summary: "Sent the booking request" });
+      return row;
+    });
+
+    after(async () => {
+      const route = snapshot.stops.map((s) => `${s.place} (${s.nights})`).join(", ");
+      await Promise.all([
+        sendEmail({
+          to: email,
+          subject: `We have your trip request, ${booking.reference}`,
+          text: `Hello ${name},\n\nWe have your request for a trip starting ${formatDate(draft.startDate)}: ${route}.\n\nNext, we check rooms and prices, then send you a quote. Nothing is booked and nothing is due until you accept it.\n\nFollow your booking here:\n${bookingUrl(booking, true)}`,
+        }),
+        sendEmail({
+          to: teamInbox(),
+          replyTo: email,
+          subject: `New trip request ${booking.reference}: ${name}`,
+          text: `${name}, ${email}, ${phone}\n${formatDate(draft.startDate)}, ${priced.nights} nights, ${draft.adults} adults, ${draft.children} children\n${route}\nEstimate ${money(priced.total)}${priced.unpriced ? ` plus ${priced.unpriced} unpriced` : ""}\n\n${notes || "No notes."}\n\n${SITE_URL}/admin/bookings/${booking.reference}`,
+        }),
+      ]);
+    });
+
+    return NextResponse.json({ reference: booking.reference, url: bookingUrl(booking) }, { status: 201 });
   } catch (error) {
-    console.error(
-      "Booking submission failed:",
-      error instanceof Error ? error.message : "Unknown error",
-    );
-
-    return NextResponse.json(
-      { error: "We couldn't submit your booking right now. Please try again." },
-      { status: 500 },
-    );
+    console.error("Booking could not be saved:", error instanceof Error ? error.message : error);
+    return fail("Your request was not saved, because of a problem on our side. Your trip is still here, so try again in a few minutes.", 500);
   }
 }
