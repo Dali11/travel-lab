@@ -56,6 +56,7 @@
     outline-offset: 2px;
   }
   .on-dark :focus-visible { outline-color: var(--color-sky); }
+  .on-dark .bg-white :focus-visible { outline-color: var(--color-water); }
 
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition: none !important; }
@@ -99,6 +100,7 @@
   .link { color: var(--color-water); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
   .link:hover { text-decoration-thickness: 2px; }
   .on-dark .link { color: #fff; }
+  .on-dark .bg-white .link { color: var(--color-water); }
 
   .field { display: block; }
   .field > .label, .label { display: block; margin-bottom: 6px; font-size: 0.94rem; font-weight: 620; }
@@ -131,8 +133,6 @@
     @media (prefers-reduced-motion: no-preference) {
       .reveal { animation: reveal linear both; animation-timeline: view(); animation-range: entry 5% entry 75%; }
       .settle { animation: settle linear both; animation-timeline: view(); animation-range: cover 0% cover 70%; }
-      .fly-across { animation: fly-across linear both; animation-timeline: view(); animation-range: entry 60% cover 62%; }
-      .draw-across { animation: draw-across linear both; animation-timeline: view(); animation-range: entry 60% cover 62%; }
     }
   }
   /* The curve of the globe in the logo, with a white band like its orbit. */
@@ -144,9 +144,24 @@
   }
   .zoom img { transition: scale 700ms cubic-bezier(0.2, 0.7, 0.2, 1); }
   .group:hover .zoom img, .group:focus-within .zoom img { scale: 1.06; }
+  .ping { transform-box: fill-box; transform-origin: center; animation: ping 1900ms ease-out infinite; }
+
+  /* Booking steps. Each part waits its turn, then plays when its card is on screen. */
+  .scene[data-play="true"] :is(.scene-in, .scene-rise, .scene-pop, .scene-draw, .scene-fly, .scene-cross, .scene-stamp) { animation-duration: 600ms; animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1); animation-fill-mode: both; animation-delay: var(--delay, 0ms); }
+  .scene[data-play="false"] :is(.scene-in, .scene-rise, .scene-pop, .scene-draw, .scene-fly, .scene-stamp) { opacity: 0; }
+  .scene-cross { left: calc(100% - 28px); }
+  .scene-stamp { rotate: -8deg; }
+  .scene[data-play="true"] .scene-in, .scene[data-play="true"] .scene-rise { animation-name: arrive; }
+  .scene[data-play="true"] .scene-pop { animation-name: pop; }
+  .scene[data-play="true"] .scene-draw { animation-name: draw-down; animation-duration: 1100ms; animation-delay: 250ms; }
+  .scene[data-play="true"] .scene-fly { animation-name: fly-in; animation-duration: 1500ms; }
+  .scene[data-play="true"] .scene-cross { animation-name: cross; animation-duration: 1700ms; animation-timing-function: ease-in-out; }
+  .scene[data-play="true"] .scene-stamp { animation-name: stamp; animation-duration: 380ms; animation-delay: 1650ms; animation-timing-function: cubic-bezier(0.3, 1.6, 0.5, 1); }
+
   .drift { animation: drift 14s ease-out both; }
   .arrive { animation: arrive 500ms ease-out both; }
 
+  @media (max-width: 767px) { .map-big-labels .map-place text:last-child { font-size: 17.5px; } }
   .map-place { cursor: pointer; }
   .map-place:focus { outline: none; }
   .map-place:focus-visible .map-ring { opacity: 1; }
@@ -154,8 +169,12 @@
 
 @keyframes reveal { from { clip-path: inset(18% 12% 18% 12% round 10px); } to { clip-path: inset(0 round 10px); } }
 @keyframes settle { from { transform: scale(1.22); } to { transform: scale(1); } }
-@keyframes fly-across { from { left: 0%; } to { left: 100%; } }
-@keyframes draw-across { from { clip-path: inset(-10px 100% -10px 0); } to { clip-path: inset(-10px 0 -10px 0); } }
+@keyframes ping { from { transform: scale(0.35); opacity: 1; } to { transform: scale(1.25); opacity: 0; } }
+@keyframes pop { from { opacity: 0; transform: scale(0.8); } 60% { transform: scale(1.06); } to { opacity: 1; transform: none; } }
+@keyframes draw-down { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
+@keyframes fly-in { from { opacity: 0; transform: translate(-150px, 70px) rotate(-18deg) scale(0.6); } to { opacity: 1; transform: none; } }
+@keyframes cross { from { left: 0; } to { left: calc(100% - 28px); } }
+@keyframes stamp { from { opacity: 0; scale: 2.4; } to { opacity: 1; scale: 1; } }
 @keyframes drift { from { transform: scale(1.12); } to { transform: scale(1); } }
 @keyframes arrive { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 

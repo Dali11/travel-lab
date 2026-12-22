@@ -1,6 +1,6 @@
 import { addDays, isDate, monthOf } from "./dates";
 import { routeLegs } from "./catalog/drive";
-import type { Activity, Catalog, Draft, Rate, Stay } from "./catalog/types";
+import type { Activity, Catalog, Draft, Rate, Rates, Stay } from "./catalog/types";
 
 /**
  * The estimate. Runs in the browser while a trip is being built and again on
@@ -112,12 +112,21 @@ export function estimate(
   };
 }
 
-export type Currency = "USD" | "MWK";
+export const currencies = {
+  USD: { label: "US dollars", symbol: "$", rate: null, round: 1 },
+  EUR: { label: "Euros", symbol: "€", rate: "eurPerUsd", round: 5 },
+  GBP: { label: "British pounds", symbol: "£", rate: "gbpPerUsd", round: 5 },
+  ZAR: { label: "South African rand", symbol: "R ", rate: "zarPerUsd", round: 50 },
+  MWK: { label: "Malawian kwacha", symbol: "MK ", rate: "mwkPerUsd", round: 1000 },
+} as const satisfies Record<string, { label: string; symbol: string; rate: keyof Rates | null; round: number }>;
 
-export function money(usd: number, currency: Currency = "USD", mwkPerUsd = 1): string {
-  if (currency === "MWK") {
-    const kwacha = Math.round((usd * mwkPerUsd) / 1000) * 1000;
-    return `MK ${kwacha.toLocaleString("en-GB")}`;
-  }
-  return `$${Math.round(usd).toLocaleString("en-US")}`;
+export type Currency = keyof typeof currencies;
+
+export const isCurrency = (value: unknown): value is Currency => typeof value === "string" && Object.hasOwn(currencies, value);
+
+/** Other currencies are converted from dollars and rounded, as a guide. */
+export function money(usd: number, currency: Currency = "USD", rates?: Rates): string {
+  const { symbol, rate, round } = currencies[currency];
+  if (!rate || !rates) return `$${Math.round(usd).toLocaleString("en-US")}`;
+  return `${symbol}${(Math.round((usd * rates[rate]) / round) * round).toLocaleString("en-GB")}`;
 }

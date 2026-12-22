@@ -1,18 +1,21 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { BookingSteps } from "@/components/home/BookingSteps";
 import { PageHead } from "@/components/ui/PageHead";
-import { bookingSteps, faqs } from "@/lib/content";
+import { faqs } from "@/lib/content";
+import { getCatalog } from "@/lib/catalog/server";
+import { exampleTrip } from "@/lib/catalog/view";
 
 export const metadata: Metadata = { title: "How booking works", description: "From estimate to quote to confirmed trip, and what happens if you change or cancel." };
 
-export default function HowBookingWorks() {
+export const revalidate = 3600;
+
+export default async function HowBookingWorks() {
   return (
     <>
       <PageHead title="How booking works"><p>You send a request, we send one quote for the whole trip, and nothing is booked until you say yes.</p></PageHead>
       <div className="wrap">
-        <ol className="grid gap-8 md:grid-cols-3 md:gap-12">
-          {bookingSteps.map((s, i) => <li key={s.title}><span className="grid size-10 place-items-center rounded-full bg-water font-bold text-white" aria-hidden="true">{i + 1}</span><h2 className="title-3 mt-4">{s.title}</h2><p className="mt-2">{s.text}</p></li>)}
-        </ol>
+        <BookingSteps example={exampleTrip(await getCatalog())} headingLevel="h2" />
         <h2 className="title-2 mt-16">Questions people ask</h2>
         <div className="mt-6 max-w-[760px]">
           {faqs.map((f) => (

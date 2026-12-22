@@ -107,6 +107,9 @@ export type Rates = {
   likomaBoat: number;
   childShare: number;
   mwkPerUsd: number;
+  eurPerUsd: number;
+  gbpPerUsd: number;
+  zarPerUsd: number;
 };
 
 export type Catalog = {

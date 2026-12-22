@@ -159,7 +159,7 @@ export async function saveSettings(_: ActionState, form: FormData): Promise<Acti
   for (const key of Object.keys(defaultRates)) {
     const text = clean(form.get(key), 20).replace(/,/g, "");
     const value = Number(text) / (key === "childShare" ? 100 : 1);
-    if (text === "" || !Number.isFinite(value) || value < 0 || (key === "childShare" && value > 1) || (key === "mwkPerUsd" && value === 0)) return { error: "Check the prices. Each one needs a number, and the child rate is a percentage from 0 to 100." };
+    if (text === "" || !Number.isFinite(value) || value < 0 || (key === "childShare" && value > 1) || (key.endsWith("PerUsd") && value === 0)) return { error: "Check the prices. Each one needs a number, and the child rate is a percentage from 0 to 100." };
     entries.push([`rate.${key}`, String(value)]);
   }
   const email = clean(form.get("contactEmail"), 254);

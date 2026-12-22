@@ -31,7 +31,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     <html lang="en-GB" className={mona.variable} data-scroll-behavior="smooth">
       <body className="font-sans antialiased">
         <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-ctl focus:bg-ink focus:px-5 focus:py-3 focus:text-white">Skip to content</a>
-        <SiteStateProvider mwkPerUsd={rates.mwkPerUsd}>{children}</SiteStateProvider>
+        <SiteStateProvider rates={rates}>{children}</SiteStateProvider>
       </body>
     </html>
   );

@@ -26,6 +26,9 @@ export default async function SettingsPage() {
             {number("likomaBoat", "Likoma boat, USD each way", rates.likomaBoat, "Per person, from Nkhata Bay.")}
             {number("childShare", "Child rate, % of the adult price", Math.round(rates.childShare * 100), "For rooms, under 12.")}
             {number("mwkPerUsd", "Kwacha for one US dollar", rates.mwkPerUsd, "Used when a visitor shows prices in kwacha.")}
+            {number("eurPerUsd", "Euros for one US dollar", rates.eurPerUsd, "Used when a visitor shows prices in euros.")}
+            {number("gbpPerUsd", "Pounds for one US dollar", rates.gbpPerUsd, "Used when a visitor shows prices in pounds.")}
+            {number("zarPerUsd", "Rand for one US dollar", rates.zarPerUsd, "Used when a visitor shows prices in rand.")}
           </div>
           <h2 className="title-3 mt-4">How customers reach you</h2>
           <p className="-mt-3">Shown on the contact page and at the bottom of every page. Leave a field empty to hide it.</p>

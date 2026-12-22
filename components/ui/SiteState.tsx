@@ -2,8 +2,8 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { emptyDraft } from "@/lib/draft";
-import { money, type Currency } from "@/lib/pricing";
-import type { Draft } from "@/lib/catalog/types";
+import { isCurrency, money, type Currency } from "@/lib/pricing";
+import type { Draft, Rates } from "@/lib/catalog/types";
 
 type SiteState = {
   /** False until the saved trip has been read from the browser. */
@@ -48,13 +48,14 @@ function restore(): Draft {
   return emptyDraft;
 }
 
-export function SiteStateProvider({ mwkPerUsd, children }: { mwkPerUsd: number; children: React.ReactNode }) {
+export function SiteStateProvider({ rates, children }: { rates: Rates; children: React.ReactNode }) {
   const [state, setState] = useState<{ ready: boolean; draft: Draft; currency: Currency }>({ ready: false, draft: emptyDraft, currency: "USD" });
 
   useEffect(() => {
+    const saved = read(CURRENCY_KEY);
     // Saved state can only be read after hydration, or the markup would differ.
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setState({ ready: true, draft: restore(), currency: read(CURRENCY_KEY) === "MWK" ? "MWK" : "USD" });
+    setState({ ready: true, draft: restore(), currency: isCurrency(saved) ? saved : "USD" });
     const sync = (event: StorageEvent) => {
       if (event.key === DRAFT_KEY) setState((s) => ({ ...s, draft: restore() }));
     };
@@ -76,8 +77,8 @@ export function SiteStateProvider({ mwkPerUsd, children }: { mwkPerUsd: number; 
   }, []);
 
   const value = useMemo(
-    () => ({ ...state, setDraft, clearDraft, setCurrency, price: (usd: number) => money(usd, state.currency, mwkPerUsd) }),
-    [state, setDraft, clearDraft, setCurrency, mwkPerUsd],
+    () => ({ ...state, setDraft, clearDraft, setCurrency, price: (usd: number) => money(usd, state.currency, rates) }),
+    [state, setDraft, clearDraft, setCurrency, rates],
   );
   return <Context.Provider value={value}>{children}</Context.Provider>;
 }

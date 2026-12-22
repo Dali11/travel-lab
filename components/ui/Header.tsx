@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { nightsOf } from "@/lib/pricing";
+import { currencies, nightsOf, type Currency } from "@/lib/pricing";
 import { LOGO_GLOBE, LOGO_PLANE, LOGO_SWOOSH, LOGO_WORDS } from "./logo-paths";
 import { useSite } from "./SiteState";
 
@@ -45,9 +45,8 @@ export function Header() {
   const currencyPicker = (
     <label className="flex items-center gap-2 text-[0.94rem]">
       <span className="sr-only">Show prices in</span>
-      <select value={currency} onChange={(e) => setCurrency(e.target.value === "MWK" ? "MWK" : "USD")} className="input !min-h-10 !w-auto !border-line !py-1 !text-[0.94rem]">
-        <option value="USD">USD</option>
-        <option value="MWK">MWK</option>
+      <select value={currency} onChange={(e) => setCurrency(e.target.value as Currency)} className="input !min-h-10 !w-auto !border-line !py-1 !text-[0.94rem]">
+        {Object.entries(currencies).map(([code, c]) => <option key={code} value={code} aria-label={c.label}>{code}</option>)}
       </select>
     </label>
   );

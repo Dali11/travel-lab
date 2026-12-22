@@ -121,7 +121,7 @@ export function BookingForm({ catalog }: { catalog: Catalog }) {
           <form className="mt-6 grid gap-5" noValidate onSubmit={(e) => { e.preventDefault(); next(); }}>
             {field("name", "Full name", { autoComplete: "name", maxLength: 160 })}
             {field("email", "Email address", { type: "email", autoComplete: "email", maxLength: 254 }, "We send your quote here.")}
-            {field("phone", "Phone or WhatsApp number", { type: "tel", autoComplete: "tel", maxLength: 40 }, "Include the country code, like +265.")}
+            {field("phone", "Phone or WhatsApp number", { type: "tel", autoComplete: "tel", maxLength: 40 }, "Include your country code, like +44 or +1.")}
             <div>
               <label className="label" htmlFor="f-notes">Anything we should know? (optional)</label>
               <p className="hint mb-1.5" id="h-notes">Flexible dates, children’s ages, food, access needs, flight times.</p>

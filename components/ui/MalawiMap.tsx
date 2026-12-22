@@ -17,15 +17,22 @@ type Props = {
   zoom?: boolean;
   className?: string;
   title: string;
+  /** Whether to draw the route as well as number its stops. */
+  line?: boolean;
+  svgRef?: React.Ref<SVGSVGElement>;
+  /** Starting view, when the caller moves it afterwards. */
+  viewBox?: string;
+  /** Drawn beneath the country. */
+  underlay?: React.ReactNode;
   /** Drawn on top, in map coordinates. */
   children?: React.ReactNode;
 };
 
 /** Labels sit to the left of these places, to keep them off the lake or each other. */
 const LEFT = new Set(["lilongwe", "nyika", "majete", "dedza", "nkhotakota", "blantyre", "salima", "nkhata-bay"]);
-const NUDGE: Record<string, number> = { thyolo: 9, blantyre: -5, salima: -4, livingstonia: 4, nyika: -2 };
+const NUDGE: Record<string, number> = { thyolo: 9, blantyre: -11, salima: -4, livingstonia: 4, nyika: -2 };
 
-export function MalawiMap({ destinations, route = [], start, end, selected, onSelect, tone = "light", labels = "all", zoom = false, className = "", title, children }: Props) {
+export function MalawiMap({ destinations, route = [], start, end, selected, onSelect, tone = "light", labels = "all", zoom = false, className = "", title, line = true, svgRef, viewBox: view, underlay, children }: Props) {
   const dark = tone === "dark";
   const at = (slug: string) => {
     const d = destinations.find((x) => x.slug === slug);
@@ -40,14 +47,15 @@ export function MalawiMap({ destinations, route = [], start, end, selected, onSe
   const stopNumbers = (slug: string) => route.flatMap((s, i) => (s === slug ? [i + 1] : [])).join(", ");
 
   const centre = zoom && selected ? at(selected) : null;
-  const viewBox = centre ? `${centre.x - 95} ${centre.y - 95} 190 190` : MAP_VIEWBOX;
+  const viewBox = centre ? `${centre.x - 95} ${centre.y - 95} 190 190` : view ?? MAP_VIEWBOX;
   const type = labels === "route" ? 19 : 15;
 
   return (
-    <svg viewBox={viewBox} role={onSelect ? "group" : "img"} aria-label={title} className={className} style={{ fontStretch: "100%" }}>
+    <svg ref={svgRef} viewBox={viewBox} role={onSelect ? "group" : "img"} aria-label={title} className={className} style={{ fontStretch: "100%" }}>
+      {underlay}
       <path d={LAND_PATH} fill={dark ? "#574d3b" : "#ece5d6"} stroke={dark ? "#8d8063" : "#b3a88c"} strokeWidth="1.2" />
       <path d={LAKES_PATH} fill={"#5da8d2"} />
-      {path.length > 1 && (
+      {line && path.length > 1 && (
         <polyline points={path.map((p) => `${p.x},${p.y}`).join(" ")} fill="none" stroke={dark ? "#fff" : "#2a241a"} strokeWidth="3" strokeLinejoin="round" strokeLinecap="round" strokeDasharray="1 7" />
       )}
       {destinations.map((d) => {
