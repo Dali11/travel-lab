@@ -9,7 +9,7 @@ export function BookedTrip({ booking }: { booking: Booking }) {
     <ol>
       {snapshot.stops.map((s, i) => (
         <li key={i} className="flex gap-3 border-t border-line py-3">
-          <span className="grid size-7 shrink-0 place-items-center rounded-full bg-cichlid text-[0.9rem] font-bold" aria-hidden="true">{i + 1}</span>
+          <span className="grid size-7 shrink-0 place-items-center rounded-full bg-sky text-[0.9rem] font-bold" aria-hidden="true">{i + 1}</span>
           <div>
             <p className="font-semibold">{s.place}, {s.nights} {s.nights === 1 ? "night" : "nights"}</p>
             <p className="text-[0.96rem] text-slate">{s.stay ?? "Place to stay to be suggested"}{s.activities.length > 0 && `. ${s.activities.join(", ")}.`}</p>

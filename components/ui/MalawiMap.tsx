@@ -17,13 +17,15 @@ type Props = {
   zoom?: boolean;
   className?: string;
   title: string;
+  /** Drawn on top, in map coordinates. */
+  children?: React.ReactNode;
 };
 
 /** Labels sit to the left of these places, to keep them off the lake or each other. */
 const LEFT = new Set(["lilongwe", "nyika", "majete", "dedza", "nkhotakota", "blantyre", "salima", "nkhata-bay"]);
 const NUDGE: Record<string, number> = { thyolo: 9, blantyre: -5, salima: -4, livingstonia: 4, nyika: -2 };
 
-export function MalawiMap({ destinations, route = [], start, end, selected, onSelect, tone = "light", labels = "all", zoom = false, className = "", title }: Props) {
+export function MalawiMap({ destinations, route = [], start, end, selected, onSelect, tone = "light", labels = "all", zoom = false, className = "", title, children }: Props) {
   const dark = tone === "dark";
   const at = (slug: string) => {
     const d = destinations.find((x) => x.slug === slug);
@@ -43,10 +45,10 @@ export function MalawiMap({ destinations, route = [], start, end, selected, onSe
 
   return (
     <svg viewBox={viewBox} role={onSelect ? "group" : "img"} aria-label={title} className={className} style={{ fontStretch: "100%" }}>
-      <path d={LAND_PATH} fill={dark ? "#0b4660" : "#dcebef"} stroke={dark ? "#3a7089" : "#a9c3cd"} strokeWidth="1.2" />
-      <path d={LAKES_PATH} fill={dark ? "#1f8fb8" : "#5fb0cb"} />
+      <path d={LAND_PATH} fill={dark ? "#574d3b" : "#ece5d6"} stroke={dark ? "#8d8063" : "#b3a88c"} strokeWidth="1.2" />
+      <path d={LAKES_PATH} fill={"#5da8d2"} />
       {path.length > 1 && (
-        <polyline points={path.map((p) => `${p.x},${p.y}`).join(" ")} fill="none" stroke={dark ? "#ffc629" : "#062a3d"} strokeWidth="3" strokeLinejoin="round" strokeLinecap="round" strokeDasharray="1 7" />
+        <polyline points={path.map((p) => `${p.x},${p.y}`).join(" ")} fill="none" stroke={dark ? "#fff" : "#2a241a"} strokeWidth="3" strokeLinejoin="round" strokeLinecap="round" strokeDasharray="1 7" />
       )}
       {destinations.map((d) => {
         const p = project(d.lat, d.lng);
@@ -77,18 +79,19 @@ export function MalawiMap({ destinations, route = [], start, end, selected, onSe
             })}
           >
             {onSelect && <circle cx={p.x} cy={p.y} r="19" fill="transparent" />}
-            {onSelect && <circle className="map-ring" cx={p.x} cy={p.y} r="15" fill="none" stroke={dark ? "#fff" : "#062a3d"} strokeWidth="2.5" opacity="0" />}
-            <circle cx={p.x} cy={p.y} r={r} fill={highlighted ? "#ffc629" : dark ? "#fff" : "#0b5a7a"} stroke={dark ? "#062a3d" : "#fff"} strokeWidth="2" />
-            {number && <text x={p.x} y={p.y + 4.4} textAnchor="middle" fontSize={number.length > 1 ? 9 : 12.5} fontWeight="750" fill="#0b2230">{number}</text>}
+            {onSelect && <circle className="map-ring" cx={p.x} cy={p.y} r="15" fill="none" stroke={dark ? "#fff" : "#2a241a"} strokeWidth="2.5" opacity="0" />}
+            <circle cx={p.x} cy={p.y} r={r} fill={highlighted ? (dark ? "#fff" : "#1d6a94") : dark ? "#d8cfb8" : "#786c54"} stroke={dark ? "#2f291e" : "#fff"} strokeWidth="2" />
+            {number && <text x={p.x} y={p.y + 4.4} textAnchor="middle" fontSize={number.length > 1 ? 9 : 12.5} fontWeight="750" fill={dark ? "#2a241a" : "#fff"}>{number}</text>}
             {named && labels !== "none" && (
               <text x={left ? p.x - r - 5 : p.x + r + 5} y={p.y + 5 + (NUDGE[d.slug] ?? 0)} textAnchor={left ? "end" : "start"} fontSize={type} fontWeight={highlighted ? 700 : 550}
-                fill={dark ? "#fff" : "#0b2230"} stroke={dark ? "#0b3a50" : "#fff"} strokeWidth="3.5" paintOrder="stroke" strokeLinejoin="round">
+                fill={dark ? "#fff" : "#2a241a"} stroke={dark ? "#40382a" : "#fff"} strokeWidth="3.5" paintOrder="stroke" strokeLinejoin="round">
                 {name}
               </text>
             )}
           </g>
         );
       })}
+      {children}
     </svg>
   );
 }

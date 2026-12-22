@@ -2,20 +2,26 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { Flight } from "@/components/ui/Flight";
 import { MalawiMap } from "@/components/ui/MalawiMap";
 import { Photo } from "@/components/ui/Photo";
 import { AddToTrip } from "@/components/trips/AddToTrip";
+import { project } from "@/lib/catalog/geo";
 import type { Destination } from "@/lib/catalog/types";
 
 export function MapExplorer({ destinations, initial = "cape-maclear" }: { destinations: Destination[]; initial?: string }) {
-  const [slug, setSlug] = useState(initial);
+  const [{ slug, from }, setPlace] = useState<{ slug: string; from: string | null }>({ slug: initial, from: null });
+  const setSlug = (next: string) => next !== slug && setPlace({ slug: next, from: slug });
   const place = destinations.find((d) => d.slug === slug) ?? destinations[0];
+  const last = destinations.find((d) => d.slug === from);
   return (
     <div className="grid gap-8 md:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] md:gap-14">
-      <MalawiMap destinations={destinations} selected={place.slug} onSelect={setSlug} tone="dark" title="Map of Malawi. Choose a place." className="mx-auto h-[560px] w-auto max-w-full overflow-visible md:h-[720px]" />
+      <MalawiMap destinations={destinations} selected={place.slug} onSelect={setSlug} tone="dark" title="Map of Malawi. Choose a place." className="mx-auto h-[560px] w-auto max-w-full overflow-visible md:h-[720px]">
+        {last && <Flight key={`${from}-${slug}`} from={project(last.lat, last.lng)} to={project(place.lat, place.lng)} duration={1100} trail="#fff" plane="#5da8d2" />}
+      </MalawiMap>
       <div className="self-center">
-        <div aria-live="polite">
-          <div className="relative aspect-[16/9] overflow-hidden rounded-ctl">
+        <div key={place.slug} className="arrive" aria-live="polite">
+          <div className="relative aspect-[16/9] overflow-hidden rounded-panel">
             <Photo key={place.photo} id={place.photo} sizes="(min-width: 768px) 600px, 100vw" />
           </div>
           <h3 className="mt-6 text-[1.7rem]">{place.name}</h3>

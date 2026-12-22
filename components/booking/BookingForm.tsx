@@ -167,7 +167,7 @@ function TripSummary({ draft, catalog }: { draft: Draft; catalog: Catalog }) {
       <ol>
         {draft.stops.map((s, i) => (
           <li key={i} className="flex gap-3 border-t border-line py-3">
-            <span className="grid size-7 shrink-0 place-items-center rounded-full bg-cichlid text-[0.9rem] font-bold" aria-hidden="true">{i + 1}</span>
+            <span className="grid size-7 shrink-0 place-items-center rounded-full bg-sky text-[0.9rem] font-bold" aria-hidden="true">{i + 1}</span>
             <div>
               <p className="font-semibold">{catalog.destinations.find((d) => d.slug === s.destination)?.name}, {s.nights} {s.nights === 1 ? "night" : "nights"}</p>
               <p className="text-[0.96rem] text-slate">{catalog.stays.find((x) => x.slug === s.stay)?.name ?? "Place to stay suggested in your quote"}{s.activities.length > 0 && `. ${s.activities.map((a) => catalog.activities.find((x) => x.slug === a)?.name).join(", ")}.`}</p>

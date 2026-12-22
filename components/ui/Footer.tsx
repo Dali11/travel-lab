@@ -14,7 +14,7 @@ export async function Footer() {
     <footer className="no-print on-dark mt-24 bg-deep text-white">
       <div className="wrap grid gap-10 py-14 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
         <div>
-          <Logo />
+          <Logo onDark className="h-20" />
           <p className="mt-4 max-w-xs text-white/80">Trips, stays and activities in Malawi, put together and booked in one place.</p>
           <div className="mt-4 grid justify-items-start gap-1">
             {contactEmail && <a className="link" href={`mailto:${contactEmail}`}>{contactEmail}</a>}

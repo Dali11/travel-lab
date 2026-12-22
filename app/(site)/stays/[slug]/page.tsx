@@ -37,9 +37,9 @@ export default async function StayPage({ params }: Props) {
           <h1 className="title-1">{stay.name}</h1>
           <p className="mt-3 text-lg">{stay.kind} in <Link href={`/destinations/${place.slug}`} className="link">{place.name}</Link>{stay.rooms && `, ${stay.rooms} rooms`}</p>
           <div className="relative mt-7 aspect-[16/9] overflow-hidden rounded-panel bg-shoal">
-            {stay.imageUrl ? <Image src={stay.imageUrl} alt={stay.name} fill sizes="(min-width: 1024px) 800px, 100vw" className="object-cover" priority unoptimized /> : <Photo id={place.photo} sizes="(min-width: 1024px) 800px, 100vw" priority />}
+            {stay.imageUrl ? <Image src={stay.imageUrl} alt={stay.name} fill sizes="(min-width: 1024px) 800px, 100vw" className="object-cover" priority unoptimized /> : <Photo id={stay.photo} sizes="(min-width: 1024px) 800px, 100vw" priority />}
           </div>
-          {!stay.imageUrl && <p className="hint mt-2">This photo {photos[place.photo].inMalawi ? "shows the surroundings in Malawi" : "is illustrative"}, not {stay.name} itself. We send pictures of the rooms with your quote.</p>}
+          {!stay.imageUrl && <p className="hint mt-2">This photo {photos[stay.photo].inMalawi ? "shows the surroundings in Malawi" : "is illustrative"}, not {stay.name} itself. We send pictures of the rooms with your quote.</p>}
           <p className="mt-7 max-w-[60ch] text-xl leading-relaxed">{stay.summary}</p>
           <ul className="mt-6 grid gap-2">{stay.features.map((f) => <li key={f} className="flex gap-3"><span className="mt-[11px] h-[3px] w-4 shrink-0 bg-water" aria-hidden="true" />{f}</li>)}</ul>
         </div>

@@ -29,6 +29,10 @@ export const photos: Record<PhotoId, { alt: string; inMalawi: boolean; pexelsId:
   elephants: { alt: "A line of elephants drinking at a river", inMalawi: false, pexelsId: 7235409 },
   "elephants-river": { alt: "An elephant family standing in a shallow river", inMalawi: false, pexelsId: 16630287 },
   "elephant-dusk": { alt: "An elephant on a ridge at dusk", inMalawi: false, pexelsId: 12563366 },
+  zebra: { alt: "A zebra calling on a grassy ridge", inMalawi: false, pexelsId: 1916645 },
+  impalas: { alt: "Impalas grazing on a green hillside", inMalawi: false, pexelsId: 26921811 },
+  "lake-paddle": { alt: "Three people paddling a wooden boat across turquoise water", inMalawi: false, pexelsId: 32806077 },
+  "forest-path": { alt: "A path through tall trees in mist", inMalawi: false, pexelsId: 29579818 },
   "tea-hills": { alt: "Rows of tea covering low green hills", inMalawi: false, pexelsId: 11669665 },
 };
 

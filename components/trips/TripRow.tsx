@@ -9,7 +9,7 @@ export function TripRow({ trip, catalog, party, query = "" }: { trip: Trip; cata
   const href = `/trips/${trip.slug}${query}`;
   return (
     <article className="group relative grid gap-5 border-t border-line py-7 sm:grid-cols-[240px_1fr] lg:grid-cols-[320px_1fr_230px] lg:gap-8">
-      <div className="relative aspect-[16/10] overflow-hidden rounded-ctl bg-shoal sm:aspect-[4/3] lg:aspect-[16/10]">
+      <div className="reveal zoom relative aspect-[16/10] overflow-hidden rounded-panel bg-shoal sm:aspect-[4/3] lg:aspect-[16/10]">
         <Photo id={trip.photo} sizes="(min-width: 1024px) 320px, (min-width: 640px) 240px, 100vw" decorative />
       </div>
       <div>

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { nightsOf } from "@/lib/pricing";
+import { LOGO_GLOBE, LOGO_PLANE, LOGO_SWOOSH, LOGO_WORDS } from "./logo-paths";
 import { useSite } from "./SiteState";
 
 const NAV = [
@@ -14,15 +15,16 @@ const NAV = [
   { href: "/guide", label: "Travel guide" },
 ];
 
-export function Logo() {
+export function Logo({ onDark = false, className = "h-11 md:h-12" }: { onDark?: boolean; className?: string }) {
   return (
-    <span className="flex items-center gap-2.5 text-[1.2rem] font-bold tracking-tight [font-stretch:115%]">
-      <svg width="15" height="30" viewBox="0 0 15 30" aria-hidden="true">
-        <path d="M6 1 11 4l1 7-2 5 3 6-2 7-4-3 1-5-4-6 1-7-2-4z" fill="currentColor" />
-        <circle cx="7.5" cy="16.5" r="2.6" fill="var(--color-cichlid)" />
-      </svg>
-      Travel Lab
-    </span>
+    <svg viewBox="145 310 1290 464" className={`w-auto ${className}`} role="img" aria-label="Travel Lab Malawi" fillRule="evenodd">
+      <g transform="translate(130 300)">
+        <path d={LOGO_GLOBE} fill={onDark ? "#cfc6ae" : "#b3a88c"} />
+        <path d={LOGO_SWOOSH} fill="#5da8d2" />
+        <path d={LOGO_PLANE} fill="#5da8d2" />
+      </g>
+      <path d={LOGO_WORDS} fill={onDark ? "#fff" : "#786c54"} />
+    </svg>
   );
 }
 
@@ -53,7 +55,7 @@ export function Header() {
   return (
     <header className="no-print sticky top-0 z-40 border-b border-line bg-white">
       <div className="wrap flex h-[68px] items-center gap-6">
-        <Link href="/" aria-label="Travel Lab home" onClick={() => setOpen(false)}><Logo /></Link>
+        <Link href="/" aria-label="Travel Lab Malawi home" onClick={() => setOpen(false)}><Logo /></Link>
         <nav aria-label="Main" className="ml-4 hidden gap-1 lg:flex">
           {NAV.map((item) => (
             <Link key={item.href} href={item.href} aria-current={active(item.href) ? "page" : undefined}

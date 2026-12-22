@@ -20,7 +20,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     <>
       <header className="no-print on-dark bg-deep text-white">
         <div className="wrap flex flex-wrap items-center gap-x-8 gap-y-2 py-3">
-          <Link href="/admin"><Logo /></Link>
+          <Link href="/admin"><Logo onDark className="h-10" /></Link>
           <div className="order-last w-full md:order-none md:w-auto"><AdminNav openBookings={open.n} openEnquiries={unread.n} /></div>
           <div className="ml-auto flex items-center gap-4 text-[0.96rem]">
             <Link href="/" className="hover:underline">View site</Link>

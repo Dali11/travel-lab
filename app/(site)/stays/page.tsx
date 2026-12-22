@@ -25,7 +25,7 @@ export default async function StaysPage({ searchParams }: { searchParams: Promis
   return (
     <>
       <PageHead title="Places to stay">
-        <p>Independent lodges, camps and guesthouses. Prices are guide rates, and we confirm the room and the exact rate in your quote.</p>
+        <p>Independent lodges, camps and guesthouses. Prices are guide rates, and we confirm the room and the exact rate in your quote. Until a lodge sends us its own pictures, photos show the kind of place it is in, not the lodge.</p>
       </PageHead>
       <div className="border-y border-line bg-shoal">
         <form className="wrap grid items-end gap-3 py-6 sm:grid-cols-[1.4fr_1fr_1fr_auto]" key={JSON.stringify(raw)}>

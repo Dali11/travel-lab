@@ -30,7 +30,7 @@ export const getSettings = cache(async (): Promise<SiteSettings> => {
     settings.contactPhone = saved.get("contact.phone") ?? "";
     settings.whatsapp = saved.get("contact.whatsapp") ?? "";
   } catch (error) {
-    console.error("Could not read settings, using defaults:", error instanceof Error ? error.message : error);
+    console.warn("Could not read settings, using defaults:", error instanceof Error ? error.message : error);
   }
   return settings;
 });
@@ -43,7 +43,7 @@ export const getFullCatalog = cache(async () => {
     try {
       overrides = await getDb().select().from(catalog_overrides);
     } catch (error) {
-      console.error("Could not read catalogue changes, using defaults:", error instanceof Error ? error.message : error);
+      console.warn("Could not read catalogue changes, using defaults:", error instanceof Error ? error.message : error);
     }
   }
   const find = (kind: string, slug: string) => overrides.find((o) => o.kind === kind && o.slug === slug);

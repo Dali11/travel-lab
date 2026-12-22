@@ -2,7 +2,8 @@ export type PhotoId =
   | "lake-sailboats" | "lake-umbrella" | "lake-island" | "lake-rocks" | "lake-fisher" | "lake-boats"
   | "lake-shore" | "palm-sunset" | "chiradzulu" | "highlands" | "lilongwe-fields" | "village"
   | "brick-church" | "nkhotakota" | "cichlid" | "hippos" | "hippo-egret" | "elephants"
-  | "elephants-river" | "elephant-dusk" | "tea-hills";
+  | "elephants-river" | "elephant-dusk" | "tea-hills"
+  | "zebra" | "impalas" | "lake-paddle" | "forest-path";
 
 export type Interest = "lake" | "wildlife" | "hiking" | "culture" | "tea" | "honeymoon" | "family";
 
@@ -45,6 +46,8 @@ export type Stay = {
   /** What the rate covers, when known. */
   covers: string | null;
   rooms: number | null;
+  /** The surroundings, never the property itself. Shown until imageUrl is set. */
+  photo: PhotoId;
   /** A picture of the property itself, set by the operator in the admin area. */
   imageUrl?: string | null;
 };

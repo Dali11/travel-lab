@@ -1,22 +1,19 @@
 import Image from "next/image";
 import Link from "next/link";
-import { MalawiMap } from "@/components/ui/MalawiMap";
+import { Photo } from "@/components/ui/Photo";
 import { Price } from "@/components/ui/SiteState";
 import type { Destination, Stay } from "@/lib/catalog/types";
 
-/**
- * Shows where a stay is rather than a stand-in photo of somewhere else. Once
- * the operator adds a real picture of the property, that is shown instead.
- */
+/** Shows the surroundings until the operator adds a real picture of the property. */
 export function StayRow({ stay, destinations }: { stay: Stay; destinations: Destination[] }) {
   const place = destinations.find((d) => d.slug === stay.destination);
   return (
-    <article className="group relative grid grid-cols-[76px_1fr] gap-5 border-t border-line py-6 md:grid-cols-[150px_1fr_200px] md:gap-8">
-      <div className="relative aspect-square self-start overflow-hidden rounded-ctl bg-shoal">
+    <article className="group relative grid gap-4 border-t border-line py-7 sm:grid-cols-[220px_1fr] md:grid-cols-[260px_1fr_200px] md:gap-8">
+      <div className="reveal zoom relative aspect-[16/10] self-start overflow-hidden rounded-panel bg-shoal sm:aspect-[4/3]">
         {stay.imageUrl ? (
-          <Image src={stay.imageUrl} alt="" fill sizes="150px" className="object-cover" unoptimized />
+          <Image src={stay.imageUrl} alt="" fill sizes="(min-width: 640px) 260px, 100vw" className="object-cover" unoptimized />
         ) : (
-          <MalawiMap destinations={destinations} selected={stay.destination} labels="none" zoom title={`${place?.name} on a map of Malawi`} className="absolute inset-0 size-full"  />
+          <Photo id={stay.photo} sizes="(min-width: 640px) 260px, 100vw" decorative />
         )}
       </div>
       <div>
@@ -24,7 +21,7 @@ export function StayRow({ stay, destinations }: { stay: Stay; destinations: Dest
         <p className="mt-1 font-medium text-water">{stay.kind} in {place?.name}</p>
         <p className="mt-2 max-w-[60ch]">{stay.summary}</p>
       </div>
-      <div className="col-start-2 md:col-start-auto md:text-right"><StayPrice stay={stay} /></div>
+      <div className="sm:col-start-2 md:col-start-auto md:text-right"><StayPrice stay={stay} /></div>
     </article>
   );
 }

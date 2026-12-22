@@ -18,7 +18,7 @@ export function SuggestForm({ replacing, onSuggest, onCancel }: { replacing: boo
         <legend className="label">What do you want from the trip?</legend>
         <div className="flex flex-wrap gap-2">
           {(Object.entries(interestLabels) as [Interest, string][]).map(([id, label]) => (
-            <label key={id} className="relative rounded-ctl border-[1.5px] border-[#8fa6b1] bg-white px-3.5 py-2.5 font-medium has-checked:border-water has-checked:bg-water has-checked:text-white has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-water">
+            <label key={id} className="relative rounded-ctl border-[1.5px] border-[#9a8e77] bg-white px-3.5 py-2.5 font-medium has-checked:border-water has-checked:bg-water has-checked:text-white has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-water">
               <input type="checkbox" className="absolute inset-0 opacity-0" checked={interests.includes(id)} onChange={() => toggle(id)} />{label}
             </label>
           ))}

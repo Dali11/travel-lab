@@ -59,7 +59,7 @@ export default async function TripPage({ params, searchParams }: Props) {
                   <li key={i} className="border-t border-line py-6 first:border-0 first:pt-0">
                     <p className="text-[0.96rem] text-slate">{legs[i].hours === 0 ? "Your trip starts in" : `${describeLeg(legs[i])} from`} {i === 0 ? gatewayName[trip.start] : catalog.destinations.find((d) => d.slug === trip.stops[i - 1].destination)!.name}</p>
                     <h3 className="mt-2 flex items-baseline gap-3 text-[1.35rem]">
-                      <span className="grid size-7 shrink-0 translate-y-[-2px] place-items-center rounded-full bg-cichlid text-[0.9rem]" aria-hidden="true">{i + 1}</span>
+                      <span className="grid size-7 shrink-0 translate-y-[-2px] place-items-center rounded-full bg-sky text-[0.9rem]" aria-hidden="true">{i + 1}</span>
                       <span><Link href={`/destinations/${place.slug}`} className="hover:underline">{place.name}</Link>, {firstNight[i] === last ? `night ${last}` : `nights ${firstNight[i]} to ${last}`}</span>
                     </h3>
                     <p className="mt-2 max-w-[60ch]">{trip.notes[i]}</p>

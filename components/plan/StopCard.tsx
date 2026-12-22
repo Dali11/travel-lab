@@ -29,7 +29,7 @@ export function StopCard({ stop, index, count, arrives, catalog, onChange, onMov
   return (
     <li className="panel p-4 sm:p-5">
       <div className="flex items-start gap-3">
-        <span className="mt-1 grid size-8 shrink-0 place-items-center rounded-full bg-cichlid font-bold" aria-hidden="true">{index + 1}</span>
+        <span className="mt-1 grid size-8 shrink-0 place-items-center rounded-full bg-sky font-bold" aria-hidden="true">{index + 1}</span>
         <div className="min-w-0 flex-1">
           <h3 className="text-[1.3rem]">{place.name}</h3>
           {arrives && <p className="text-[0.96rem] text-slate">Arrive {formatDate(arrives, false)}</p>}
@@ -46,7 +46,7 @@ export function StopCard({ stop, index, count, arrives, catalog, onChange, onMov
       <div className="mt-4 grid gap-4 sm:grid-cols-[auto_1fr]">
         <div role="group" aria-label={`Nights in ${place.name}`}>
           <span className="label">Nights</span>
-          <div className="inline-flex h-12 items-center rounded-ctl border-[1.5px] border-[#8fa6b1]">
+          <div className="inline-flex h-12 items-center rounded-ctl border-[1.5px] border-[#9a8e77]">
             <button type="button" className="h-full w-11 text-xl hover:bg-shoal disabled:opacity-30" disabled={stop.nights <= 1} onClick={() => onChange({ ...stop, nights: stop.nights - 1 })} aria-label="One night fewer">−</button>
             <span className="w-8 text-center font-bold" aria-live="polite">{stop.nights}</span>
             <button type="button" className="h-full w-11 text-xl hover:bg-shoal disabled:opacity-30" disabled={stop.nights >= 14} onClick={() => onChange({ ...stop, nights: stop.nights + 1 })} aria-label="One night more">+</button>

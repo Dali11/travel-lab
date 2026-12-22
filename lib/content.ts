@@ -11,7 +11,7 @@ export const faqs = [
   { q: "Can I change my trip after sending it?", a: "Yes. Open your booking page and choose “Ask for a change”. If you have a quote already, we will revise it." },
   { q: "What if I need to cancel?", a: "You can cancel from your booking page at any time before the trip is confirmed, at no cost. After that, each lodge and operator has its own terms, which we set out in your quote before you accept." },
   { q: "How do I check on my booking?", a: "Use the link in your confirmation, or go to “Find my booking” with your reference and email address." },
-  { q: "Are flights to Malawi included?", a: "No. Book your international flights yourself, ideally after you have accepted a quote. Flights to Likoma Island are part of the trip and are included in the estimate." },
+  { q: "Are flights to Malawi included?", a: "Not in the estimate. We can also arrange air tickets, so mention it in your notes and we will price them separately. Flights to Likoma Island are part of the trip and are included." },
   { q: "What does the estimate leave out?", a: "International flights, visas, park and conservation fees, drinks, tips and travel insurance. Items marked “In your quote” are ones we do not have a guide price for." },
   { q: "How are children priced?", a: "The estimate counts children under 12 at half the adult rate for rooms. Lodges differ, and some safari activities have a minimum age, so tell us their ages in your notes." },
 ];

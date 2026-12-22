@@ -4,7 +4,7 @@ import { PageHead } from "@/components/ui/PageHead";
 import { getSettings } from "@/lib/catalog/server";
 import { ContactForm } from "./ContactForm";
 
-export const metadata: Metadata = { title: "Contact", description: "Ask Travel Lab about a trip to Malawi or an existing booking." };
+export const metadata: Metadata = { title: "Contact", description: "Ask Travel Lab Malawi about a trip to Malawi or an existing booking." };
 
 export default async function ContactPage() {
   const { contactEmail, contactPhone, whatsapp } = await getSettings();

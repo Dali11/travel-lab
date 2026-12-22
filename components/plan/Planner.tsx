@@ -130,7 +130,7 @@ export function Planner({ catalog, shared }: { catalog: Catalog; shared: string 
               <li className="ml-[34px] border-l-[3px] border-dotted border-water py-3 pl-6 text-[0.96rem]">
                 {legs[legs.length - 1].hours === 0 ? "Leave from" : `${describeLeg(legs[legs.length - 1])} to`}{" "}
                 <label><span className="sr-only">Leave from</span>
-                  <select className="rounded-ctl border border-[#8fa6b1] bg-white px-2 py-1 font-semibold" value={draft.end} onChange={(e) => update({ end: e.target.value as Gateway })}>{Object.entries(gateways).map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
+                  <select className="rounded-ctl border border-[#9a8e77] bg-white px-2 py-1 font-semibold" value={draft.end} onChange={(e) => update({ end: e.target.value as Gateway })}>{Object.entries(gateways).map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
                 </label>
                 {price.endDate && <>, {formatDate(price.endDate, false)}</>}
               </li>
