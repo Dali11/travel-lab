@@ -40,7 +40,7 @@ export default async function BookingsPage({ searchParams }: { searchParams: Pro
     <>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <h1 className="title-2">Bookings</h1>
-        <form className="flex gap-2"><label><span className="sr-only">Search name, email or reference</span><input type="search" name="q" defaultValue={q} placeholder="Name, email or reference" className="input !min-h-10 w-64 max-w-full" /></label><button className="btn btn-plain btn-small">Search</button></form>
+        <form className="flex w-full gap-2 sm:w-auto"><label className="min-w-0 flex-1 sm:flex-none"><span className="sr-only">Search name, email or reference</span><input type="search" name="q" defaultValue={q} placeholder="Name, email or reference" className="input !min-h-10 sm:w-64" /></label><button className="btn btn-plain btn-small shrink-0">Search</button></form>
       </div>
       <nav aria-label="Booking lists" className="mt-6 flex flex-wrap gap-x-6 gap-y-1 border-b border-line">
         {Object.entries(VIEWS).map(([id, v]) => <Link key={id} href={`/admin?view=${id}`} aria-current={id === view ? "page" : undefined} className="-mb-px border-b-[3px] border-transparent py-2 font-medium hover:border-line aria-[current=page]:border-water aria-[current=page]:font-bold">{v.label} <span className="font-normal text-slate">{total(v.statuses)}</span></Link>)}
