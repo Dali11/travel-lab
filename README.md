@@ -25,9 +25,14 @@ Settings in `.env.local`:
 | `DATABASE_URL` | Yes | Postgres connection string |
 | `ADMIN_SECRET` | Yes | Signs admin sessions. 16 characters or more |
 | `SITE_URL` | When live | Public address, used in emails and the sitemap |
-| `RESEND_API_KEY` | For email | Key from Resend |
-| `EMAIL_FROM` | For email | Sender, on a domain verified in Resend |
-| `BOOKINGS_EMAIL` | For email | Where new requests and messages are sent |
+| `SMTP_USER`, `SMTP_PASSWORD` | For email | A mailbox to send from. For Gmail, an [app password](https://myaccount.google.com/apppasswords) |
+| `SMTP_HOST`, `SMTP_PORT` | Not for Gmail | Another mail service. Port 465 unless set |
+| `RESEND_API_KEY`, `EMAIL_FROM` | Instead of a mailbox | Resend, with a sender on a domain verified there |
+| `BOOKINGS_EMAIL` | No | Where new requests and messages are sent. The mailbox itself unless set |
+
+Customers are emailed when they send a request, ask for a change, get a quote, accept,
+are confirmed, cancel, or when a payment is recorded (`lib/booking-emails.ts`). An email
+that fails is noted in the booking's history in `/admin`.
 
 Without the email settings nobody is notified. Requests still appear in `/admin`.
 

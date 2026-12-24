@@ -7,6 +7,7 @@ import { and, eq, inArray } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { getDb } from "@/db";
 import { bookings } from "@/db/schema";
+import { emailCustomer } from "@/lib/booking-emails";
 import { addEvent, bookingUrl, findBooking, findBookingWithKey, newToken, type Status } from "@/lib/bookings";
 import { today } from "@/lib/dates";
 import { sendEmail, teamInbox } from "@/lib/email";
@@ -43,10 +44,10 @@ export async function lookUpBooking(_: LookupState, form: FormData): Promise<Loo
 
 export type ResponseState = { error?: string; done?: string };
 
-const RULES: Record<string, { from: Status[]; to: Status; summary: string; done: string }> = {
-  accept: { from: ["quoted"], to: "accepted", summary: "Accepted the quote", done: "Quote accepted. We will be in touch about payment and confirm your bookings." },
-  change: { from: ["pending", "quoted"], to: "pending", summary: "Asked for a change", done: "Your change request is with us. We will come back to you with a new quote." },
-  cancel: { from: ["pending", "quoted", "accepted"], to: "cancelled", summary: "Cancelled the request", done: "Your request is cancelled. There is nothing to pay." },
+const RULES: Record<string, { from: Status[]; to: Status; summary: string; done: string; email: Parameters<typeof emailCustomer>[0] }> = {
+  accept: { from: ["quoted"], to: "accepted", summary: "Accepted the quote", done: "Quote accepted. We will be in touch about payment and confirm your bookings.", email: "accepted" },
+  change: { from: ["pending", "quoted"], to: "pending", summary: "Asked for a change", done: "Your change request is with us. We will come back to you with a new quote.", email: "changeAsked" },
+  cancel: { from: ["pending", "quoted", "accepted"], to: "cancelled", summary: "Cancelled the request", done: "Your request is cancelled. There is nothing to pay.", email: "cancelledByCustomer" },
 };
 
 export async function respondToBooking(_: ResponseState, form: FormData): Promise<ResponseState> {
@@ -73,12 +74,13 @@ export async function respondToBooking(_: ResponseState, form: FormData): Promis
   if (!updated) return { error: "This booking has changed since you opened the page. Check the details below and try again." };
 
   await addEvent(booking.id, "customer", rule.summary, message || null);
-  after(() =>
+  after(() => Promise.all([
+    emailCustomer(rule.email, updated, message),
     sendEmail({
       to: teamInbox(), replyTo: booking.customerEmail,
       subject: `${booking.reference}: ${rule.summary.toLowerCase()}`,
       text: `${booking.customerName}: ${rule.summary.toLowerCase()}.\n\n${message}\n\n${SITE_URL}/admin/bookings/${booking.reference}`,
     }),
-  );
+  ]));
   return { done: rule.done };
 }

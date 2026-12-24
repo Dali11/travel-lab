@@ -51,7 +51,7 @@ export default async function BookingPage({ params, searchParams }: Props) {
       {search.new === "1" && status === "pending" && (
         <div role="status" className="mb-10 rounded-panel bg-reef p-6 text-white sm:p-8">
           <p className="text-[1.5rem] font-bold [font-stretch:110%]">Your request is with us</p>
-          <p className="mt-2 max-w-[62ch]">Your reference is <strong>{booking.reference}</strong>. {isEmailConfigured() ? `We have emailed a link to this page to ${booking.customerEmail}.` : "Save this page or write the reference down. You can return with it and your email address."}</p>
+          <p className="mt-2 max-w-[62ch]">Your reference is <strong>{booking.reference}</strong>. {isEmailConfigured() ? `We are emailing a link to this page to ${booking.customerEmail}. If it does not arrive, check your spam folder.` : "Save this page or write the reference down. You can return with it and your email address."}</p>
         </div>
       )}
       <p className="text-slate">Booking {booking.reference}</p>

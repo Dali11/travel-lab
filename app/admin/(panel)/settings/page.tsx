@@ -40,7 +40,7 @@ export default async function SettingsPage() {
           <button className="btn btn-go justify-self-start">Save settings</button>
         </ActionForm>
       </div>
-      <section><h2 className="title-3">Email</h2><p className="mt-2">{isEmailConfigured() ? `Customers get emails about their booking. ${teamInbox() ? `New requests are announced to ${teamInbox()}.` : "Set BOOKINGS_EMAIL to be told about new requests."}` : "Email is off, so nobody is notified. New requests still appear under Bookings. To turn it on, set RESEND_API_KEY, EMAIL_FROM and BOOKINGS_EMAIL in the environment."}</p></section>
+      <section><h2 className="title-3">Email</h2><p className="mt-2">{isEmailConfigured() ? `Customers get emails about their booking. ${teamInbox() ? `New requests are announced to ${teamInbox()}.` : "Set BOOKINGS_EMAIL to be told about new requests."}` : "Email is off, so nobody is notified. New requests still appear under Bookings. To turn it on, set SMTP_USER and SMTP_PASSWORD in the environment, then restart the site."}</p></section>
       <section>
         <h2 className="title-3">Password for {admin.username}</h2>
         <ActionForm action={changePassword} className="mt-4 grid max-w-[400px] gap-4" clearAfter>

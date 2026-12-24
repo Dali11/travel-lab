@@ -1,17 +1,18 @@
 "use server";
 
-import { and, eq, inArray } from "drizzle-orm";
+import { and, eq, inArray, ne } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { after } from "next/server";
 import { getDb } from "@/db";
 import { app_settings, bookings, catalog_overrides, enquiries, users } from "@/db/schema";
 import { requireAdmin, startSession } from "@/lib/auth";
-import { addEvent, bookingUrl, findBooking, newToken, type Status } from "@/lib/bookings";
+import { emailCustomer } from "@/lib/booking-emails";
+import { addEvent, findBooking, newToken, type Status } from "@/lib/bookings";
 import { activities } from "@/lib/catalog/activities";
 import { defaultRates } from "@/lib/catalog/settings";
 import { stays } from "@/lib/catalog/stays";
-import { formatDate, isDate, today } from "@/lib/dates";
-import { isEmailConfigured, sendEmail } from "@/lib/email";
+import { isDate, today } from "@/lib/dates";
+import { isEmailConfigured } from "@/lib/email";
 import { hashPassword, MIN_PASSWORD_LENGTH, verifyPassword } from "@/lib/password";
 import { clean, isEmail, isPhone } from "@/lib/text";
 
@@ -49,22 +50,16 @@ export async function sendQuote(_: ActionState, form: FormData): Promise<ActionS
     .returning();
   if (!updated) return { error: "This booking has moved on, so a new quote cannot be sent. Reload the page." };
   await addEvent(booking.id, "team", `Sent a quote for $${total.toLocaleString("en-US")}`, message || null);
-  after(() =>
-    sendEmail({
-      to: booking.customerEmail,
-      subject: `Your quote for ${booking.reference}`,
-      text: `Hello ${booking.customerName},\n\nYour quote is ready: $${total.toLocaleString("en-US")} for ${booking.travellerCount}.\n\n${message ? `${message}\n\n` : ""}${expires ? `It is valid until ${formatDate(expires)}.\n\n` : ""}Read it, accept it or ask for a change here:\n${bookingUrl({ ...booking, accessToken: token }, true)}`,
-    }),
-  );
+  after(() => emailCustomer("quoted", updated, message));
   refresh(booking.reference);
   return { done: `Quote saved and shown on the customer's booking page. ${emailed(booking.customerEmail)}` };
 }
 
-const MOVES: Record<string, { from: Status[]; to: Status; summary: string; subject: string; text: string }> = {
-  confirm: { from: ["accepted"], to: "confirmed", summary: "Confirmed the trip", subject: "Your trip is confirmed", text: "Everything on your trip is booked. Your dates and places are on your booking page." },
-  complete: { from: ["confirmed"], to: "completed", summary: "Marked the trip as completed", subject: "", text: "" },
-  cancel: { from: ["pending", "quoted", "accepted", "confirmed"], to: "cancelled", summary: "Cancelled the booking", subject: "Your booking has been cancelled", text: "We have cancelled this booking." },
-  reopen: { from: ["cancelled"], to: "pending", summary: "Reopened the booking", subject: "Your booking is open again", text: "We have reopened this booking and will send you a quote." },
+const MOVES: Record<string, { from: Status[]; to: Status; summary: string; email?: Parameters<typeof emailCustomer>[0] }> = {
+  confirm: { from: ["accepted"], to: "confirmed", summary: "Confirmed the trip", email: "confirmed" },
+  complete: { from: ["confirmed"], to: "completed", summary: "Marked the trip as completed" },
+  cancel: { from: ["pending", "quoted", "accepted", "confirmed"], to: "cancelled", summary: "Cancelled the booking", email: "cancelledByTeam" },
+  reopen: { from: ["cancelled"], to: "pending", summary: "Reopened the booking", email: "reopened" },
 };
 
 export async function moveBooking(_: ActionState, form: FormData): Promise<ActionState> {
@@ -81,17 +76,10 @@ export async function moveBooking(_: ActionState, form: FormData): Promise<Actio
     .returning();
   if (!updated) return { error: "This booking has changed since you opened it. Reload the page." };
   await addEvent(booking.id, "team", move.summary, message || null);
-  if (move.subject) {
-    after(() =>
-      sendEmail({
-        to: booking.customerEmail,
-        subject: `${move.subject}, ${booking.reference}`,
-        text: `Hello ${booking.customerName},\n\n${move.text}${message ? `\n\n${message}` : ""}${booking.accessToken ? `\n\n${bookingUrl(booking, true)}` : ""}`,
-      }),
-    );
-  }
+  const { email } = move;
+  if (email) after(() => emailCustomer(email, updated, message));
   refresh(booking.reference);
-  return { done: `${move.summary}. ${move.subject ? emailed(booking.customerEmail) : ""}` };
+  return { done: `${move.summary}. ${email ? emailed(booking.customerEmail) : ""}` };
 }
 
 const PAYMENTS = ["unpaid", "deposit", "paid", "refunded"];
@@ -101,11 +89,20 @@ export async function savePayment(_: ActionState, form: FormData): Promise<Actio
   const booking = await findBooking(clean(form.get("reference"), 32));
   const payment = clean(form.get("payment"), 20);
   if (!booking || !PAYMENTS.includes(payment)) return { error: "Choose a payment status." };
-  if (payment !== booking.paymentStatus) {
-    await getDb().update(bookings).set({ paymentStatus: payment, updatedAt: new Date() }).where(eq(bookings.id, booking.id));
+  const [updated] = await getDb()
+    .update(bookings)
+    .set({ paymentStatus: payment, updatedAt: new Date() })
+    .where(and(eq(bookings.id, booking.id), ne(bookings.paymentStatus, payment)))
+    .returning();
+  if (updated) {
     await addEvent(booking.id, "team", `Set payment to ${payment}`, null, true);
   }
   refresh(booking.reference);
+  // Only when the status changed, so saving twice does not email twice.
+  if (updated && form.get("notify") === "1" && (payment === "deposit" || payment === "paid" || payment === "refunded")) {
+    after(() => emailCustomer(payment, updated));
+    return { done: `Payment status saved. ${emailed(booking.customerEmail)}` };
+  }
   return { done: "Payment status saved." };
 }
 

@@ -1,6 +1,7 @@
 import { after, NextResponse } from "next/server";
 import { getDb } from "@/db";
 import { booking_events, bookings } from "@/db/schema";
+import { emailCustomer } from "@/lib/booking-emails";
 import { bookingUrl, newReference, newToken, type BookingSnapshot } from "@/lib/bookings";
 import { getCatalog } from "@/lib/catalog/server";
 import { formatDate, monthOf, MONTHS } from "@/lib/dates";
@@ -87,11 +88,7 @@ export async function POST(request: Request) {
     after(async () => {
       const route = snapshot.stops.map((s) => `${s.place} (${s.nights})`).join(", ");
       await Promise.all([
-        sendEmail({
-          to: email,
-          subject: `We have your trip request, ${booking.reference}`,
-          text: `Hello ${name},\n\nWe have your request for a trip starting ${formatDate(draft.startDate)}: ${route}.\n\nNext, we check rooms and prices, then send you a quote. Nothing is booked and nothing is due until you accept it.\n\nFollow your booking here:\n${bookingUrl(booking, true)}`,
-        }),
+        emailCustomer("received", booking),
         sendEmail({
           to: teamInbox(),
           replyTo: email,
