@@ -22,6 +22,15 @@ export function formatDate(date: string, withYear = true): string {
   });
 }
 
+/** How far off a date is, in words. */
+export function countdown(date: string): string {
+  const days = Math.round((Date.parse(date) - Date.parse(today())) / 86_400_000);
+  if (days < 0) return days === -1 ? "Start date was yesterday" : `Start date was ${-days} days ago`;
+  if (days === 0) return "Starts today";
+  if (days === 1) return "Starts tomorrow";
+  return days < 60 ? `Starts in ${days} days` : `Starts in ${Math.round(days / 30.4)} months`;
+}
+
 export const today = () => new Date().toISOString().slice(0, 10);
 
 export const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
