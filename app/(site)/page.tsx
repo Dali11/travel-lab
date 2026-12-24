@@ -1,0 +1,90 @@
+import Link from "next/link";
+import { MapExplorer } from "@/components/explore/MapExplorer";
+import { StayRow } from "@/components/stays/StayRow";
+import { BookingSteps } from "@/components/home/BookingSteps";
+import { HeroJourney, type HeroStop } from "@/components/home/HeroJourney";
+import { SearchForm } from "@/components/trips/SearchForm";
+import { TripTile } from "@/components/trips/TripTile";
+import { getCatalog } from "@/lib/catalog/server";
+import { exampleTrip, tourOf } from "@/lib/catalog/view";
+
+export const revalidate = 3600;
+
+const HERO: HeroStop[] = [
+  { slug: "cape-maclear", photo: "lake-island", line: "Sail, snorkel and kayak on Lake Malawi." },
+  { slug: "liwonde", photo: "elephants-river", line: "See elephants from a boat on the Shire River." },
+  { slug: "thyolo", photo: "tea-hills", line: "Walk through tea to an old planter's house." },
+  { slug: "likoma-island", photo: "lake-rocks", line: "Fly to an island with quiet beaches." },
+  { slug: "nyika", photo: "highlands", line: "Hike high, open grassland in the north." },
+];
+
+/** Checked 22 December 2026. The guide has the detail and the sources. */
+const BEFORE = [
+  { title: "Getting here", text: "Fly to Lilongwe with Ethiopian Airlines through Addis Ababa, Kenya Airways through Nairobi or Airlink through Johannesburg.", href: "/guide#flights", link: "About flights" },
+  { title: "Visas", text: "Most visitors need one, including travellers from the UK, the US and Canada. You apply online before you travel, and a single-entry tourist visa was listed at US$50.", href: "/guide#visas", link: "Visa rules" },
+  { title: "When to come", text: "May to November is dry, and best for seeing animals. December to April brings rain, green hills and lower lodge rates.", href: "/guide#when", link: "Month by month" },
+  { title: "Money", text: "See prices here in dollars, euros, pounds or rand. Your quote comes in US dollars, and you will want some Malawian kwacha for markets and tips.", href: "/guide#money", link: "Cash and cards" },
+];
+
+export default async function Home() {
+  const catalog = await getCatalog();
+  const pick = <T extends { slug: string }>(items: T[], slugs: string[]) => slugs.flatMap((slug) => items.filter((i) => i.slug === slug));
+  const trips = pick(catalog.trips, ["lake-and-safari", "southern-highlands", "likoma-honeymoon", "long-weekend-on-the-lake"]);
+  const stays = pick(catalog.stays, ["mvuu-camp", "pumulani", "zomba-forest-lodge", "domwe-island-camp"]);
+
+  return (
+    <>
+      <HeroJourney arrivalPhoto="lake-sailboats" stops={HERO} destinations={catalog.destinations}>
+        <h1 className="title-1">Come to Malawi, the warm heart of Africa</h1>
+        <p className="mt-5 max-w-[36ch] text-lg lg:text-xl">Swim in Africa’s third-largest lake, meet elephants from a boat and walk in the mountains. Plan it from home and we arrange it here.</p>
+      </HeroJourney>
+      <div className="wrap relative z-20 -mt-12 lg:-mt-20">
+        <div className="panel p-5 shadow-[0_18px_40px_-18px_rgb(42_36_26/0.5)] md:p-6"><SearchForm destinations={catalog.destinations} /></div>
+      </div>
+
+      <section className="wrap mt-20">
+        <div className="mb-7 flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
+          <h2 className="title-2 max-w-[22ch]">Ready-made trips you can book or change</h2>
+          <Link href="/trips" className="link">See all {catalog.trips.length} trips</Link>
+        </div>
+        <div className="grid gap-5 md:grid-cols-12">
+          {trips.map((trip, i) => <TripTile key={trip.slug} trip={trip} catalog={catalog} className={i % 4 === 0 || i % 4 === 3 ? "md:col-span-7" : "md:col-span-5"} />)}
+        </div>
+      </section>
+
+      <section className="on-dark relative isolate mt-20 overflow-clip py-14 text-white md:py-20">
+        <div className="wrap">
+          <h2 className="title-2">Two weeks in Malawi, stop by stop</h2>
+          <p className="mt-3 mb-8 max-w-[56ch] text-lg text-white/90">Watch the route, or tap any place to go there and add it to a trip of your own.</p>
+          <MapExplorer destinations={catalog.destinations} tour={tourOf(catalog)} />
+        </div>
+      </section>
+
+      <section className="wrap mt-20">
+        <h2 className="title-2">How booking works</h2>
+        <div className="mt-8"><BookingSteps example={exampleTrip(catalog)} /></div>
+        <p className="mt-8"><Link href="/how-booking-works" className="link">Payments, changes and cancellations</Link></p>
+      </section>
+
+      <section className="wrap mt-20">
+        <h2 className="title-2">Before you fly</h2>
+        <dl className="mt-7 grid gap-x-14 md:grid-cols-2">
+          {BEFORE.map((b) => (
+            <div key={b.title} className="border-t border-line py-6">
+              <dt className="text-[1.25rem] font-bold">{b.title}</dt>
+              <dd className="mt-2 max-w-[56ch]">{b.text} <Link href={b.href} className="link whitespace-nowrap">{b.link}</Link></dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
+      <section className="wrap mt-20">
+        <div className="mb-7 flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
+          <div><h2 className="title-2">Places to stay</h2><p className="mt-2 max-w-[56ch]">Photos show the kind of place each stay is in, not the lodge itself.</p></div>
+          <Link href="/stays" className="link">See all {catalog.stays.length} stays</Link>
+        </div>
+        {stays.map((stay) => <StayRow key={stay.slug} stay={stay} destinations={catalog.destinations} />)}
+      </section>
+    </>
+  );
+}

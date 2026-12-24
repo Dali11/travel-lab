@@ -1,126 +1,67 @@
 # Travel Lab
 
-A practical guide to visiting Malawi: visas, borders, seasons, flights, stays and
-honest trip budgets.
+A booking site for trips in Malawi. Visitors choose a ready-made trip or plan their
+own, see an estimate, and send a booking request. You reply with a quote from the
+admin area, and the customer accepts it on their own booking page.
 
-The site is deliberately **not** a booking engine. It answers the questions that
-actually decide whether a trip works, then sends you somewhere that can take your
-money. Every figure on the site is a planning number, not a quote, and the copy
-says so in more than one place.
+Built with Next.js 16, React 19, Tailwind 4, Drizzle and Postgres.
 
-## Stack
-
-Next.js 16 (App Router, Turbopack) · React 19 · Tailwind 4 · Drizzle ORM ·
-Neon Postgres (or any Postgres) · Vercel Blob
-
-## Getting started
+## Set up
 
 ```bash
 npm install
-cp .env.example .env.local   # then fill in the values
+npm run db:push        # adds the booking tables to the database in .env.local
+ADMIN_PASSWORD="at least 12 characters" npm run admin:create -- yourname
 npm run dev
 ```
 
-You need these environment values before anything works:
+`db:push` only adds tables and columns to the earlier version of this database. It
+does not remove the old ones. Bookings cannot be saved until it has run.
 
-| Variable | Purpose |
+Settings in `.env.local`:
+
+| Variable | Needed | Purpose |
+| --- | --- | --- |
+| `DATABASE_URL` | Yes | Postgres connection string |
+| `ADMIN_SECRET` | Yes | Signs admin sessions. 16 characters or more |
+| `SITE_URL` | When live | Public address, used in emails and the sitemap |
+| `SMTP_USER`, `SMTP_PASSWORD` | For email | A mailbox to send from. For Gmail, an [app password](https://myaccount.google.com/apppasswords) |
+| `SMTP_HOST`, `SMTP_PORT` | Not for Gmail | Another mail service. Port 465 unless set |
+| `RESEND_API_KEY`, `EMAIL_FROM` | Instead of a mailbox | Resend, with a sender on a domain verified there |
+| `BOOKINGS_EMAIL` | No | Where new requests and messages are sent. The mailbox itself unless set |
+
+Customers are emailed when they send a request, ask for a change, get a quote, accept,
+are confirmed, cancel, or when a payment is recorded (`lib/booking-emails.ts`). An email
+that fails is noted in the booking's history in `/admin`.
+
+Without the email settings nobody is notified. Requests still appear in `/admin`.
+
+## How a booking moves
+
+1. The visitor sends a request. The server works out the estimate again from its own prices.
+2. It appears in `/admin` under "Needs you". You send a quote with a total and a message.
+3. The customer accepts, asks for a change or cancels on their booking page.
+4. After they accept, you confirm the trip and record the payment. The site takes no payments.
+
+## Where things are
+
+| Path | What it holds |
 | --- | --- |
-| `DATABASE_URL` | Postgres connection string. **Required.** |
-| `ADMIN_SECRET` | Gates `/admin` and the upload APIs. Min 16 characters. |
-| `BLOB_READ_WRITE_TOKEN` | Vercel Blob token, only for uploading photos. |
-| `SITE_URL` | Canonical URL for the sitemap and canonical tags. |
+| `lib/catalog/` | Destinations, stays, activities, trips, photos and default prices |
+| `lib/pricing.ts` | How an estimate is worked out |
+| `lib/content.ts` | Booking steps and common questions |
+| `app/(site)/` | Public pages |
+| `app/admin/` | Bookings, messages, prices and settings |
+| `db/schema.ts` | Database tables |
 
-### Database setup
+Prices, photos, hidden items and contact details can be changed in `/admin` without
+editing code. The rates that come with the code are guide prices from public sources,
+not agreed rates. Replace them with your own before taking bookings.
 
-Create a free Postgres database at [neon.tech](https://neon.tech), paste the
-connection string into `.env.local`, then:
-
-```bash
-npm run db:push          # create the tables
-npm run db:seed          # sample places
-npm run db:seed:hotels   # sample hotels
-```
-
-**A local Postgres works too.** If your connection string points at
-`localhost`, the app switches from the Neon driver to `node-postgres` — the Neon
-HTTP driver cannot reach a local database, because it rewrites the host to
-`api.<host>` and only speaks to Neon's gateway.
+## Checks
 
 ```bash
-DATABASE_URL="postgres://user:pass@localhost:5432/travellab"
-```
-
-## Routes
-
-| Route | What it is |
-| --- | --- |
-| `/` | Home — what the site is for, at-a-glance facts, when to go |
-| `/places`, `/places/[slug]` | Place directory with working filters and pagination |
-| `/hotels`, `/hotels/[slug]` | Stay directory, same |
-| `/flights` | Route guide: who flies here, and why "direct" often is not |
-| `/guide` | Visas, borders, seasons, money, connectivity, power |
-| `/plan` | Interactive Kwacha trip budget calculator |
-| `/about`, `/contact` | About the site, and a corrections address |
-| `/admin` | Photo management for places and hotels — **auth required** |
-
-## About the admin area
-
-`/admin` and the upload APIs are protected by `proxy.ts` using a shared secret
-from `ADMIN_SECRET`, set as an httpOnly cookie.
-
-Two behaviours worth knowing:
-
-- If `ADMIN_SECRET` is unset or shorter than 16 characters, **every admin route
-  returns 404**. It fails closed rather than open, and does not advertise that an
-  admin area exists.
-- If the secret is correct, `/admin/login` sets the cookie and you are through.
-
-This suits a single-operator content tool. It is not a substitute for real user
-accounts — if you ever add more than one operator, move to a real auth provider.
-
-## Content that needs your review
-
-Some content is editorial guidance rather than verified fact. Before publishing:
-
-- **`lib/guides.ts`** — visa rules and fees change frequently. Verify against the
-  Immigration Department. The country groupings are a starting point, not legal
-  advice.
-- **`lib/flights.ts`** — which airlines serve which routes changes. Verify
-  before relying on it commercially.
-- **`db/seed-hotels.ts`** — the sample hotel prices are illustrative, including
-  the properties themselves.
-- **`app/contact/page.tsx`** — the email address is a placeholder. Replace it
-  with a real inbox before launch.
-
-The Kwacha/USD rate used by the trip planner (`USD_TO_MWK` in
-`components/TripPlanner.tsx`) is a hardcoded planning constant. It will drift —
-update it periodically or source it from an API.
-
-## Why there is no flight search box
-
-There is no free, self-serve flight fare API with usable coverage of Malawian
-routes:
-
-- **Amadeus Self-Service** has been decommissioned; only the Enterprise API
-  (NDA, custom quote) remains.
-- **Kiwi Tequila**, which had the best African and low-cost carrier coverage, is
-  closed to new developers.
-- Aviationstack, AirLabs and FlightAware return flight status and schedules but
-  **no fares**, in any tier.
-
-The remaining live options are paid metasearch (SerpApi scrapes Google Flights)
-or booking APIs that charge per search — a poor fit for a site where visitors
-browse far more than they book. So `/flights` is an honest guide that links out,
-rather than a search box that returns nothing. If you later add SerpApi, respect
-the free tier by caching and labelling prices as indicative.
-
-## Scripts
-
-```bash
-npm run dev             # dev server
-npm run build           # production build
-npm run lint            # eslint
-npm run db:push         # push schema to the database
-npm run db:seed         # seed places
-npm run db:seed:hotels  # seed hotels
+npm run typecheck
+npm run lint
+npm run build
 ```

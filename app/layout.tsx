@@ -1,97 +1,37 @@
 import type { Metadata, Viewport } from "next";
+import localFont from "next/font/local";
+import { SiteStateProvider } from "@/components/ui/SiteState";
+import { getSettings } from "@/lib/catalog/server";
+import { SITE_NAME, SITE_URL } from "@/lib/site";
 import "./globals.css";
 
-/**
- * Root layout.
- *
- * Typography: Fraunces for editorial display, Karla for UI. Both are loaded
- * through next/font so they are self-hosted, subset to latin, and served with
- * `font-display: swap` — no render-blocking request to Google.
- */
+const mona = localFont({
+  src: "./fonts/mona-sans.woff2",
+  variable: "--font-mona",
+  weight: "200 900",
+  declarations: [{ prop: "font-stretch", value: "75% 125%" }],
+});
 
-
-
-const SITE_URL = process.env.SITE_URL ?? "https://travel-lab.vercel.app";
+const description = "Book a trip around Malawi: ready-made routes, lodges on the lake and in the parks, and guided activities, with a clear price estimate before you ask for a quote.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: {
-    default: "Discover Malawi — Travel Lab",
-    template: "%s · Travel Lab",
-  },
-  description:
-    "The digital gateway for discovering, planning and experiencing Malawi. Destinations, experiences, an interactive 3D map of the country, and a trip builder that plans a route you can actually drive.",
-  applicationName: "Travel Lab",
-  keywords: [
-    "Malawi travel",
-    "visit Malawi",
-    "things to do in Malawi",
-    "Lake Malawi",
-    "Cape Maclear",
-    "Mount Mulanje",
-    "Liwonde National Park",
-    "Nyika National Park",
-    "Malawi safari",
-    "Malawi travel itinerary",
-    "hotels in Malawi",
-    "Malawi lodges",
-  ],
-  authors: [{ name: "Travel Lab" }],
-  creator: "Travel Lab",
-  alternates: { canonical: "/" },
-  openGraph: {
-    type: "website",
-    siteName: "Travel Lab",
-    locale: "en_GB",
-    url: SITE_URL,
-    title: "Discover Malawi — Travel Lab",
-    description:
-      "One country. A thousand ways to experience it. Destinations, experiences, a 3D map, and a trip builder that plans a route you can actually drive.",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Discover Malawi — Travel Lab",
-    description:
-      "One country. A thousand ways to experience it. Destinations, experiences, a 3D map, and a real trip planner.",
-  },
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: { index: true, follow: true, "max-image-preview": "large" },
-  },
-  formatDetection: { telephone: false },
+  title: { default: `${SITE_NAME}: book your trip around Malawi`, template: `%s | ${SITE_NAME}` },
+  description,
+  applicationName: SITE_NAME,
+  openGraph: { type: "website", siteName: SITE_NAME, locale: "en_GB", description, images: ["/photos/lake-sailboats.jpg"] },
+  twitter: { card: "summary_large_image" },
 };
 
-export const viewport: Viewport = {
-  themeColor: "#10100E",
-  colorScheme: "light",
-  width: "device-width",
-  initialScale: 1,
-  // The mobile tab bar is fixed; this keeps the last content clear of it.
-  viewportFit: "cover",
-};
+export const viewport: Viewport = { themeColor: "#ffffff", colorScheme: "light" };
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const { rates } = await getSettings();
   return (
-    <html lang="en-GB">
-      <body
-        className="font-sans antialiased bg-cream text-ink"
-      >
-        {/*
-          Skip link. The first thing in the tab order on every page, invisible
-          until focused. A premium site still has to be navigable by keyboard.
-        */}
-        <a
-          href="#main"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:rounded-full focus:bg-ink focus:px-6 focus:py-3 focus:text-[14px] focus:font-semibold focus:text-cream"
-        >
-          Skip to content
-        </a>
-        {children}
+    <html lang="en-GB" className={mona.variable} data-scroll-behavior="smooth">
+      <body className="font-sans antialiased">
+        <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-ctl focus:bg-ink focus:px-5 focus:py-3 focus:text-white">Skip to content</a>
+        <SiteStateProvider rates={rates}>{children}</SiteStateProvider>
       </body>
     </html>
   );

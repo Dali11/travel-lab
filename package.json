@@ -8,23 +8,19 @@
     "start": "next start",
     "lint": "eslint .",
     "db:push": "dotenv -e .env.local -- drizzle-kit push",
-    "db:seed": "dotenv -e .env.local -- tsx db/seed.ts",
-    "db:seed:hotels": "dotenv -e .env.local -- tsx db/seed-hotels.ts"
+    "typecheck": "tsc --noEmit",
+    "admin:create": "dotenv -e .env.local -- tsx db/create-admin.ts"
   },
   "dependencies": {
-    "@neondatabase/serverless": "^1.1.0",
-    "@vercel/blob": "^2.8.0",
     "drizzle-orm": "^0.45.3",
-    "mapbox-gl": "^3.32.0",
-    "next": "16.3.6",
+    "next": "16.5.3",
+    "nodemailer": "^10.6.7",
     "pg": "^8.23.1",
     "react": "19.2.8",
     "react-dom": "19.2.8"
   },
   "devDependencies": {
-    "@aws-sdk/client-s3": "^3.1149.0",
     "@tailwindcss/postcss": "^4",
-    "@types/geojson": "^7946.0.16",
     "@types/node": "^20",
     "@types/pg": "^8.23.1",
     "@types/react": "^19",
@@ -32,8 +28,9 @@
     "dotenv-cli": "^11.0.0",
     "drizzle-kit": "^0.31.11",
     "eslint": "^9",
-    "eslint-config-next": "16.3.6",
+    "eslint-config-next": "16.5.3",
     "tailwindcss": "^4",
+    "tsx": "^4.20.0",
     "typescript": "^5"
   }
 }

@@ -15,6 +15,13 @@
       "when": 1791817658822,
       "tag": "0001_mature_doomsday",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797917753594,
+      "tag": "0002_booking_redesign",
+      "breakpoints": true
     }
   ]
 }

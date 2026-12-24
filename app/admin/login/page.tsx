@@ -1,24 +1,13 @@
-"use client";
+import type { Metadata } from "next";
+import { Logo } from "@/components/ui/Header";
+import { LoginForm } from "./LoginForm";
 
-import { useEffect } from "react";
-import { LoginForm } from "@/components/admin/LoginForm";
+export const metadata: Metadata = { title: "Sign in", robots: { index: false } };
 
-/**
- * Login page.
- *
- * Unauthenticated visitors see this. After a successful POST /api/admin/login
- * the server sets an HttpOnly session cookie, and we redirect to /admin.
- */
 export default function LoginPage() {
-  useEffect(() => {
-    // Redirect away if a valid session is somehow already present.
-    fetch("/api/admin/me").then(async (res) => {
-      const body = await res.json().catch(() => ({}));
-      if (body.authenticated) {
-        window.location.href = "/admin";
-      }
-    });
-  }, []);
-
-  return <LoginForm />;
+  return (
+    <main id="main" className="grid min-h-dvh place-items-center bg-shoal px-5 py-12">
+      <div className="panel w-full max-w-[400px] p-7"><Logo className="h-16" /><h1 className="title-3 mt-6">Sign in to manage bookings</h1><LoginForm /></div>
+    </main>
+  );
 }
