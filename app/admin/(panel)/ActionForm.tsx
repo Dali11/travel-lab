@@ -1,5 +1,6 @@
 "use client";
 
+import { unstable_isUnrecognizedActionError as isFromOlderVersion } from "next/navigation";
 import { useState, useTransition } from "react";
 import type { ActionState } from "./actions";
 
@@ -30,7 +31,9 @@ export function ActionForm({ action, children, className = "", confirm, clearAft
     const form = event.currentTarget;
     const data = new FormData(form, (event.nativeEvent as SubmitEvent).submitter);
     start(async () => {
-      const result = await action({}, data).catch(() => ({ error: "That was not saved. Check your connection and try again." }));
+      const result = await action({}, data).catch((error) => ({
+        error: isFromOlderVersion(error) ? "That was not saved, because the site was updated while this page was open. Copy anything you typed, then reload the page." : "That was not saved. Check your connection and try again.",
+      }));
       setState(result);
       if (clearAfter && !("error" in result && result.error)) form.reset();
     });

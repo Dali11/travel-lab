@@ -1,4 +1,14 @@
+import { createHash } from "node:crypto";
 import type { NextConfig } from "next";
+
+/**
+ * Forms are sent to addresses that Next.js makes from this key. It picks a new
+ * key for every build, which breaks the forms on every page that was open when
+ * the site was updated. A key from ADMIN_SECRET stays the same between builds.
+ */
+if (!process.env.NEXT_SERVER_ACTIONS_ENCRYPTION_KEY && process.env.ADMIN_SECRET) {
+  process.env.NEXT_SERVER_ACTIONS_ENCRYPTION_KEY = createHash("sha256").update(`server-actions:${process.env.ADMIN_SECRET}`).digest("base64");
+}
 
 const nextConfig: NextConfig = {
   images: {
