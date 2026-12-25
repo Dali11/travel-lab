@@ -4,7 +4,6 @@ import { notFound } from "next/navigation";
 import { BookedTrip } from "@/components/booking/BookedTrip";
 import { EstimateLines } from "@/components/booking/EstimateLines";
 import { Timeline } from "@/components/booking/Timeline";
-import { Photo } from "@/components/ui/Photo";
 import { requireAdmin } from "@/lib/auth";
 import { asStatus, bookingUrl, eventsFor, findBooking, readSnapshot } from "@/lib/bookings";
 import { addDays, countdown, formatDate, today } from "@/lib/dates";
@@ -12,7 +11,6 @@ import { ActionForm } from "../../ActionForm";
 import { addNote, moveBooking, savePayment, sendQuote } from "../../actions";
 import { CopyLink } from "../../CopyLink";
 import { StatusTag } from "../../StatusTag";
-import { tripPhoto } from "../../trip";
 
 type Props = { params: Promise<{ reference: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -35,14 +33,10 @@ export default async function AdminBookingPage({ params }: Props) {
   return (
     <>
       <p><Link href="/admin" className="link">All bookings</Link></p>
-      <div className="relative mt-4 overflow-hidden rounded-panel bg-deep text-white">
-        <Photo id={tripPhoto(booking)} decorative priority sizes="(min-width: 1240px) 1180px, 100vw" />
-        <div className="relative flex min-h-60 flex-col justify-end bg-gradient-to-t from-deep via-deep/75 to-deep/10 p-5 pt-20 sm:p-7">
-          <div><StatusTag status={status} /></div>
-          <h1 className="title-2 mt-3 break-words">{booking.customerName}</h1>
-          <p className="mt-1">{formatDate(booking.startDate)}, {booking.travellerCount} {booking.travellerCount === 1 ? "person" : "people"}{["completed", "cancelled"].includes(status) ? "" : `. ${countdown(booking.startDate)}.`}</p>
-          <p className="text-[0.94rem] text-white/85">{booking.reference}, sent {formatDate(booking.createdAt.toISOString().slice(0, 10))}</p>
-        </div>
+      <div className="mt-4 rounded-panel bg-deep p-5 text-white sm:p-7">
+        <div className="flex flex-wrap items-center justify-between gap-3"><StatusTag status={status} /><p className="text-[0.94rem] text-white/85">{booking.reference}, sent {formatDate(booking.createdAt.toISOString().slice(0, 10))}</p></div>
+        <h1 className="title-2 mt-4 break-words">{booking.customerName}</h1>
+        <p className="mt-1">{formatDate(booking.startDate)}, {booking.travellerCount} {booking.travellerCount === 1 ? "person" : "people"}{["completed", "cancelled"].includes(status) ? "" : `. ${countdown(booking.startDate)}.`}</p>
       </div>
       <div className="mt-3 grid grid-cols-3 gap-2 sm:flex">
         <a className="btn btn-plain !px-3" href={`tel:${phone}`}>Call</a>

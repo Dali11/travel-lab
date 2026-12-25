@@ -2,12 +2,11 @@ import Link from "next/link";
 import { and, count, desc, ilike, inArray, or, type SQL } from "drizzle-orm";
 import { getDb } from "@/db";
 import { bookings } from "@/db/schema";
-import { Photo } from "@/components/ui/Photo";
 import { requireAdmin } from "@/lib/auth";
 import { asStatus, readSnapshot, STATUSES, type Status } from "@/lib/bookings";
 import { formatDate } from "@/lib/dates";
+import { StartsIn } from "./StartsIn";
 import { StatusTag } from "./StatusTag";
-import { StartsIn, tripPhoto } from "./trip";
 
 const VIEWS: Record<string, { label: string; statuses: readonly Status[] }> = {
   todo: { label: "Needs you", statuses: ["pending", "accepted"] },
@@ -76,18 +75,28 @@ export default async function BookingsPage({ searchParams }: { searchParams: Pro
             const trip = readSnapshot(b);
             const status = asStatus(b.status);
             return (
-              <li key={b.id} className="arrive group panel relative flex flex-col overflow-hidden focus-within:border-water hover:border-water" style={{ animationDelay: `${Math.min(i, 6) * 60}ms` }}>
-                <div className="zoom relative h-28 overflow-hidden bg-shoal"><Photo id={tripPhoto(b)} decorative sizes="(min-width: 1280px) 400px, (min-width: 768px) 50vw, 100vw" /><div className="absolute bottom-3 left-3"><StatusTag status={status} /></div></div>
-                <div className="flex flex-1 flex-col p-4">
-                  <div className="flex items-start justify-between gap-3">
-                    <h3 className="min-w-0 text-[1.15rem] break-words"><Link href={`/admin/bookings/${b.reference}`} className="after:absolute after:inset-0 group-hover:underline">{b.customerName}</Link></h3>
-                    <p className="shrink-0 text-right leading-tight">{b.finalTotalUsd !== null ? <><strong>${b.finalTotalUsd.toLocaleString("en-US")}</strong><span className="block text-[0.86rem] text-slate">quoted</span></> : b.estimatedTotalUsd !== null ? <><strong>${b.estimatedTotalUsd.toLocaleString("en-US")}</strong><span className="block text-[0.86rem] text-slate">estimate</span></> : <span className="text-[0.94rem] text-slate">No estimate</span>}</p>
+              <li key={b.id} className="arrive group ticket relative flex flex-col" style={{ animationDelay: `${Math.min(i, 6) * 60}ms` }}>
+                <div className="flex flex-1 flex-col p-5">
+                  <div className="flex items-center justify-between gap-3"><StatusTag status={status} /><span className="text-[0.92rem] text-slate">{b.reference}</span></div>
+                  <div className="mt-4 flex items-start justify-between gap-4">
+                    <h3 className="min-w-0 text-[1.3rem] break-words"><Link href={`/admin/bookings/${b.reference}`} className="after:absolute after:inset-0 group-hover:underline">{b.customerName}</Link></h3>
+                    <p className="shrink-0 text-right leading-tight">{b.finalTotalUsd !== null ? <><strong className="text-[1.2rem]">${b.finalTotalUsd.toLocaleString("en-US")}</strong><span className="block text-[0.86rem] text-slate">quoted</span></> : b.estimatedTotalUsd !== null ? <><strong className="text-[1.2rem]">${b.estimatedTotalUsd.toLocaleString("en-US")}</strong><span className="block text-[0.86rem] text-slate">estimate</span></> : <span className="text-[0.94rem] text-slate">No estimate</span>}</p>
                   </div>
-                  <p className="mt-2 text-[0.96rem] text-slate">{trip ? trip.stops.map((s) => s.place).join(", ") : `${b.tripDurationDays} days`}</p>
-                  <div className="mt-auto pt-3">
-                    <p className="border-t border-line pt-3 text-[0.96rem]">{formatDate(b.startDate)}, {b.travellerCount} {b.travellerCount === 1 ? "person" : "people"}</p>
-                    <p className="flex flex-wrap justify-between gap-x-3 text-[0.94rem]"><StartsIn date={b.startDate} status={status} /><span className="text-slate">{b.reference}</span></p>
-                  </div>
+                  {trip ? (
+                    <ol className="mt-4">
+                      {trip.stops.map((s, n) => (
+                        <li key={n} className="relative flex justify-between gap-3 py-1 pl-6 before:absolute before:top-[0.8em] before:left-0 before:size-2.5 before:rounded-full before:bg-sky not-last:after:absolute not-last:after:top-[1.6em] not-last:after:-bottom-[0.6em] not-last:after:left-1 not-last:after:w-0.5 not-last:after:bg-line">
+                          <span>{s.place}</span><span className="shrink-0 text-slate">{s.nights} {s.nights === 1 ? "night" : "nights"}</span>
+                        </li>
+                      ))}
+                    </ol>
+                  ) : (
+                    <p className="mt-4 text-slate">{b.tripDurationDays} days, sent through the old site</p>
+                  )}
+                </div>
+                <div className="ticket-stub px-5 py-4">
+                  <p>{formatDate(b.startDate)}, {b.travellerCount} {b.travellerCount === 1 ? "person" : "people"}</p>
+                  <p className="text-[0.94rem]"><StartsIn date={b.startDate} status={status} /></p>
                 </div>
               </li>
             );
