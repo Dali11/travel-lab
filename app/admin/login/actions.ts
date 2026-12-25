@@ -31,7 +31,7 @@ export async function signIn(_: { error?: string; username?: string }, form: For
   redirect("/admin");
 }
 
-export async function signOut() {
+export async function signOut(): Promise<{ error?: string }> {
   await endSession();
   redirect("/admin/login");
 }

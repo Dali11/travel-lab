@@ -1,11 +1,18 @@
 "use client";
 
 import { useActionState } from "react";
-import { sendEnquiry } from "./actions";
+import { unanswered } from "@/lib/connection";
+import { sendEnquiry, type ContactState } from "./actions";
 import { TOPICS } from "./topics";
 
+const send = (state: ContactState, form: FormData): Promise<ContactState> =>
+  sendEnquiry(state, form).catch((error) => {
+    const typed = (name: string) => String(form.get(name));
+    return { error: unanswered(error), values: { name: typed("name"), email: typed("email"), topic: typed("topic"), message: typed("message") } };
+  });
+
 export function ContactForm() {
-  const [state, action, pending] = useActionState(sendEnquiry, {});
+  const [state, action, pending] = useActionState(send, {});
   if (state.sent) {
     return <div role="status" className="rounded-panel bg-shoal p-6"><h2 className="title-3">Message sent</h2><p className="mt-2">We will reply to the email address you gave.</p></div>;
   }

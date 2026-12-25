@@ -4,6 +4,7 @@ import { getDb } from "@/db";
 import { enquiries } from "@/db/schema";
 import { requireAdmin } from "@/lib/auth";
 import { formatDate } from "@/lib/dates";
+import { ActionForm } from "../ActionForm";
 import { setEnquiryHandled } from "../actions";
 
 export const metadata: Metadata = { title: "Messages" };
@@ -22,7 +23,7 @@ export default async function EnquiriesPage() {
       <p className="mt-3 text-[0.94rem] break-all text-slate">{e.email}</p>
       <div className="mt-3 flex flex-wrap gap-2">
         <a className={`btn btn-small ${e.handled ? "btn-plain" : "btn-go"}`} href={`mailto:${e.email}?subject=${encodeURIComponent(e.topic)}`}>Reply by email</a>
-        <form action={setEnquiryHandled}><input type="hidden" name="id" value={e.id} /><input type="hidden" name="handled" value={e.handled ? "0" : "1"} /><button className="btn btn-plain btn-small">{e.handled ? "Mark as not done" : "Mark as done"}</button></form>
+        <ActionForm action={setEnquiryHandled}><input type="hidden" name="id" value={e.id} /><input type="hidden" name="handled" value={e.handled ? "0" : "1"} /><button className="btn btn-plain btn-small">{e.handled ? "Mark as not done" : "Mark as done"}</button></ActionForm>
       </div>
     </li>
   );
