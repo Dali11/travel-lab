@@ -3,7 +3,7 @@ import type { Trip } from "./types";
 /** Ready-made trips. Prices are never written here: they come from the stops. */
 export const trips: Trip[] = [
   {
-    slug: "lake-and-safari", name: "Lake and safari", photo: "hippos", interests: ["lake", "wildlife", "family"], start: "lilongwe", end: "lilongwe",
+    slug: "lake-and-safari", name: "Lake and safari", photo: "elephants", interests: ["lake", "wildlife", "family"], start: "lilongwe", end: "lilongwe",
     summary: "Liwonde's river and Cape Maclear's islands. The best first trip to Malawi.",
     pitch: "If you only come once, come for this. You see elephants and hippos from a boat, then spend three nights by the lake doing as much or as little as you like.",
     stops: [

@@ -150,6 +150,13 @@
       .settle { animation: settle linear both; animation-timeline: view(); animation-range: cover 0% cover 70%; }
     }
   }
+  /* A trip's route draws itself leg by leg, and each stop appears as the line reaches it. */
+  [data-seen="false"] :is(.route-leg, .route-stop) { opacity: 0; }
+  [data-seen="true"] .route-leg { stroke-dasharray: 1; animation: route-leg 520ms ease-in-out both; animation-delay: calc(250ms + var(--n) * 480ms); }
+  [data-seen="true"] .route-stop { transform-box: fill-box; transform-origin: center; animation: pop 380ms ease-out both; animation-delay: calc(200ms + var(--n) * 480ms); }
+
+  .route-ground { transition: transform 1500ms cubic-bezier(0.45, 0, 0.25, 1); }
+
   /* Place names on the 3D ground, below the plane. The scene moves them. */
   .marker { position: absolute; top: 0; left: 0; display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 6px 8px; color: #fff; font-size: 0.9rem; font-weight: 600; line-height: 1.2; white-space: nowrap; text-shadow: 0 1px 3px rgb(10 30 42 / 0.9), 0 0 12px rgb(10 30 42 / 0.6); will-change: transform; }
   .marker::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 4px rgb(255 255 255 / 0.28), 0 1px 5px rgb(10 30 42 / 0.6); }
@@ -160,6 +167,7 @@
   @media (min-width: 1024px) {
     .hero-shade { background: linear-gradient(rgb(6 46 72 / 0.5), rgb(6 46 72 / 0) 22%), radial-gradient(ellipse 60% 105% at 6% 44%, rgb(6 46 72 / 0.74), rgb(6 46 72 / 0.46) 52%, rgb(6 46 72 / 0) 100%); }
   }
+  .trip-shade { background: linear-gradient(rgb(7 28 41 / 0.45), rgb(7 28 41 / 0.05) 34%, rgb(7 28 41 / 0.5) 58%, rgb(7 28 41 / 0.88)); }
   /* The phone menu covers the whole screen and slides in from the side its button is on. */
   .menu[open] { animation: menu 260ms cubic-bezier(0.2, 0.7, 0.2, 1); }
   .zoom img { transition: scale 700ms cubic-bezier(0.2, 0.7, 0.2, 1); }
@@ -187,6 +195,7 @@
   .map-place:focus-visible .map-ring { opacity: 1; }
 }
 
+@keyframes route-leg { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 @keyframes menu { from { opacity: 0; transform: translateX(40px); } to { opacity: 1; transform: none; } }
 @keyframes reveal { from { clip-path: inset(18% 12% 18% 12% round 10px); } to { clip-path: inset(0 round 10px); } }
 @keyframes settle { from { transform: scale(1.22); } to { transform: scale(1); } }

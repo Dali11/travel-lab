@@ -5,7 +5,7 @@ import { BookingSteps } from "@/components/home/BookingSteps";
 import { HeroJourney, type HeroStop } from "@/components/home/HeroJourney";
 import { ServiceTickets } from "@/components/services/ServiceTickets";
 import { SearchForm } from "@/components/trips/SearchForm";
-import { TripTile } from "@/components/trips/TripTile";
+import { TripCard, TripRail } from "@/components/trips/TripCard";
 import { getCatalog } from "@/lib/catalog/server";
 import { exampleTrip, tourOf } from "@/lib/catalog/view";
 
@@ -44,13 +44,13 @@ export default async function Home() {
       </HeroJourney>
 
       <section className="wrap mt-16 lg:mt-40">
-        <div className="mb-7 flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
-          <h2 className="title-2 max-w-[22ch]">Ready-made trips you can book or change</h2>
+        <div className="mb-8 flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
+          <div><h2 className="title-2">Ready-made trips</h2><p className="mt-3 max-w-[52ch] text-lg">Rooms, transfers and activities are planned and priced. Book a trip as it is, or change any part of it.</p></div>
           <Link href="/trips" className="link">See all {catalog.trips.length} trips</Link>
         </div>
-        <div className="grid gap-5 md:grid-cols-12">
-          {trips.map((trip, i) => <TripTile key={trip.slug} trip={trip} catalog={catalog} className={i % 4 === 0 || i % 4 === 3 ? "md:col-span-7" : "md:col-span-5"} />)}
-        </div>
+        <div className="mb-6 max-lg:hidden"><TripCard trip={trips[0]} catalog={catalog} wide /></div>
+        <div className="lg:hidden"><TripRail trips={trips} catalog={catalog} more /></div>
+        <div className="max-lg:hidden"><TripRail trips={trips.slice(1)} catalog={catalog} /></div>
       </section>
 
       <section className="on-dark relative isolate mt-24 md:mt-32 overflow-clip bg-deep py-16 text-white md:py-24">

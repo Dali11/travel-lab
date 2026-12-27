@@ -2,11 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { SaveButton } from "@/components/saved/SaveButton";
+import { FollowRoute } from "@/components/trips/FollowRoute";
 import { MonthPrices } from "@/components/trips/MonthPrices";
 import { PriceBar } from "@/components/trips/PriceBar";
+import { RouteStops, TripRail } from "@/components/trips/TripCard";
+import { routePoints } from "@/components/trips/route";
 import { TripPartyProvider } from "@/components/trips/TripParty";
 import { TripPriceBox } from "@/components/trips/TripPriceBox";
-import { MalawiMap } from "@/components/ui/MalawiMap";
 import { Photo, PhotoNote } from "@/components/ui/Photo";
 import { ShareButton } from "@/components/ui/ShareButton";
 import { describeLeg, routeLegs } from "@/lib/catalog/drive";
@@ -40,37 +42,48 @@ export default async function TripPage({ params, searchParams }: Props) {
   const initial = { startDate: start, adults: whole(search.adults, 1, MAX_PARTY - 10, 2), children: whole(search.children, 0, 10, 0) };
   const firstNight = trip.stops.map((_, i) => trip.stops.slice(0, i).reduce((sum, s) => sum + s.nights, 1));
 
+  const { points, line } = routePoints(trip, catalog.destinations);
+  const alike = (other: typeof trip) => other.interests.filter((x) => trip.interests.includes(x)).length;
+  const others = catalog.trips.filter((t) => t !== trip).sort((a, b) => alike(b) - alike(a)).slice(0, 3);
+
   return (
     <TripPartyProvider initial={initial}>
-    <div className="wrap pt-6">
-      <p className="text-[0.96rem]"><Link href="/trips" className="link">All trips</Link></p>
-      <div className="mt-6 grid gap-x-14 gap-y-10 lg:grid-cols-[minmax(0,1fr)_380px]">
-        <div>
+    <section className="on-dark relative isolate flex min-h-[min(64svh,600px)] bg-deep text-white">
+      <div className="absolute inset-0 -z-10 overflow-hidden"><div className="drift absolute inset-0"><Photo id={trip.photo} sizes="100vw" priority /></div><div className="trip-shade absolute inset-0" /></div>
+      <div className="wrap flex flex-col pt-5 pb-8 md:pb-12">
+          <p className="text-[0.96rem]"><Link href="/trips" className="link">All trips</Link></p>
+        <div className="mt-auto pt-24 lg:max-w-[calc(100%-440px)]">
           <h1 className="title-1">{trip.name}</h1>
-          <p className="mt-4 text-lg"><strong className="font-semibold">{nightsOf(trip)} nights</strong> in {tripRoute(trip, catalog).join(", ")}</p>
-          <div className="mt-5 flex flex-wrap items-center gap-2.5"><SaveButton id={`trip:${trip.slug}`} name={trip.name} words /><ShareButton title={trip.name} /></div>
-          <div className="relative mt-7 aspect-[16/9] overflow-hidden rounded-panel bg-shoal"><Photo id={trip.photo} sizes="(min-width: 1024px) 780px, 100vw" priority /></div>
-          <PhotoNote id={trip.photo} />
-          <p className="mt-7 max-w-[62ch] text-xl leading-relaxed">{trip.pitch}</p>
+          <p className="mt-4 text-xl font-semibold">{nightsOf(trip)} nights</p>
+          <RouteStops names={tripRoute(trip, catalog)} onPhoto className="mt-2.5" />
+          <div className="mt-6 flex flex-wrap items-center gap-2.5"><SaveButton id={`trip:${trip.slug}`} name={trip.name} words /><ShareButton title={trip.name} /></div>
         </div>
-        <div className="lg:row-span-2"><div className="lg:sticky lg:top-24"><TripPriceBox trip={trip} catalog={catalog} /></div></div>
+      </div>
+    </section>
+    <div className="wrap">
+      <div className="grid gap-x-14 gap-y-10 lg:grid-cols-[minmax(0,1fr)_380px]">
+        <div className="pt-8 lg:pt-12">
+          <p className="display max-w-[40ch] text-[1.5rem] !leading-[1.32] md:text-[1.9rem]">{trip.pitch}</p>
+          <PhotoNote id={trip.photo} />
+        </div>
+        <div className="lg:row-span-2"><div className="relative lg:sticky lg:top-24 lg:-mt-[200px] lg:rounded-panel lg:shadow-[0_24px_50px_-20px_rgb(12_43_62/0.55)]"><TripPriceBox trip={trip} catalog={catalog} /></div></div>
 
         <div>
           <h2 className="title-2">Day by day</h2>
-          <div className="mt-6 grid gap-8 md:grid-cols-[1fr_240px]">
+          <FollowRoute stops={trip.stops.map((s) => catalog.destinations.find((d) => d.slug === s.destination)!.name)} points={points} line={line}>
             <ol>
               {trip.stops.map((stop, i) => {
                 const place = catalog.destinations.find((d) => d.slug === stop.destination)!;
                 const stay = catalog.stays.find((s) => s.slug === stop.stay);
                 const last = firstNight[i] + stop.nights - 1;
                 return (
-                  <li key={i} className="border-t border-line py-6 first:border-0 first:pt-0">
+                  <li key={i} data-stop={i} className="border-t border-line py-9 first:border-0 first:pt-0">
                     <p className="text-[0.96rem] text-slate">{legs[i].hours === 0 ? "Your trip starts in" : `${describeLeg(legs[i])} from`} {i === 0 ? gatewayName[trip.start] : catalog.destinations.find((d) => d.slug === trip.stops[i - 1].destination)!.name}</p>
-                    <h3 className="mt-2 flex items-baseline gap-3 text-[1.35rem]">
-                      <span className="grid size-7 shrink-0 translate-y-[-2px] place-items-center rounded-full bg-sky text-[0.9rem]" aria-hidden="true">{i + 1}</span>
-                      <span><Link href={`/destinations/${place.slug}`} className="hover:underline">{place.name}</Link>, {firstNight[i] === last ? `night ${last}` : `nights ${firstNight[i]} to ${last}`}</span>
-                    </h3>
-                    <p className="mt-2 max-w-[60ch]">{trip.notes[i]}</p>
+                    <div className="mt-3 flex items-center gap-4">
+                      <div className="relative size-[84px] shrink-0 overflow-hidden rounded-ctl bg-shoal lg:h-[104px] lg:w-[150px]"><Photo id={place.photo} sizes="150px" decorative /></div>
+                      <h3 className="display text-[1.7rem] md:text-[2rem]"><Link href={`/destinations/${place.slug}`} className="hover:underline hover:decoration-1 hover:underline-offset-4">{place.name}</Link><span className="mt-1.5 block font-sans text-[1rem] font-semibold tracking-normal">{firstNight[i] === last ? `Night ${last}` : `Nights ${firstNight[i]} to ${last}`}</span></h3>
+                    </div>
+                    <p className="mt-4 max-w-[60ch]">{trip.notes[i]}</p>
                     <p className="mt-3 text-[0.98rem]"><span className="text-slate">Stay: </span>{stay ? <Link href={`/stays/${stay.slug}`} className="link">{stay.name}</Link> : "chosen with you"}</p>
                     {stop.activities.length > 0 && (
                       <p className="mt-1 text-[0.98rem]"><span className="text-slate">Do: </span>
@@ -82,11 +95,14 @@ export default async function TripPage({ params, searchParams }: Props) {
               })}
               <li className="border-t border-line pt-6 text-[0.96rem] text-slate">{legs.at(-1)!.hours ? `${describeLeg(legs.at(-1)!)} to ${gatewayName[trip.end]}` : `Your trip ends in ${gatewayName[trip.end]}`}</li>
             </ol>
-            <MalawiMap destinations={catalog.destinations} route={trip.stops.map((s) => s.destination)} start={trip.start} end={trip.end} labels="route" title={`Route of ${trip.name}`} className="mx-auto h-[520px] w-auto max-w-full overflow-visible md:sticky md:top-24" />
-          </div>
+          </FollowRoute>
           <div className="mt-16"><MonthPrices trip={trip} catalog={catalog} /></div>
         </div>
       </div>
+      <section className="mt-20 md:mt-28">
+        <h2 className="title-2 mb-7">Other trips</h2>
+        <TripRail trips={others} catalog={catalog} />
+      </section>
       <PriceBar trip={trip} catalog={catalog} target="price" />
     </div>
     </TripPartyProvider>
