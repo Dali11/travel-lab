@@ -57,7 +57,7 @@ export function HeroJourney({ stops, destinations, search, children }: { stops: 
       const x = m.x * box.clientWidth, y = m.y * box.clientHeight;
       const wide = box.clientWidth >= 1024;
       // Names keep clear of the headline, the search and the edges.
-      const free = wide ? x > box.clientWidth * 0.46 && x < box.clientWidth - 70 && y > 130 && y < box.clientHeight - 130 : x > 50 && x < box.clientWidth - 50 && y > box.clientHeight * 0.36 && y < box.clientHeight * 0.5;
+      const free = wide ? x > box.clientWidth * 0.46 && x < box.clientWidth - 70 && y > 130 && y < box.clientHeight - 130 : x > 50 && x < box.clientWidth - 50 && y > box.clientHeight * 0.36 && y < box.clientHeight * 0.485;
       const show = m.visible && free && m.near > 0.12;
       tag.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -11px) scale(${(0.8 + 0.2 * m.near).toFixed(3)})`;
       tag.style.opacity = show ? String(Math.min(1, 0.45 + m.near)) : "0";
@@ -127,7 +127,7 @@ export function HeroJourney({ stops, destinations, search, children }: { stops: 
       <div className="wrap pointer-events-none relative flex flex-col pt-[84px] pb-5 lg:h-full lg:pt-[max(120px,17svh)] lg:pb-0 [&_:is(a,button,form)]:pointer-events-auto">
         <div className="lg:w-[46%]">{children}</div>
 
-        <div className="on-dark mt-[148px] mb-3 flex items-center gap-3.5 lg:mt-auto lg:mb-24 lg:w-[350px] lg:rounded-panel lg:bg-[#0b2f45]/72 lg:p-3 lg:backdrop-blur-md">
+        <div className="on-dark mt-[162px] mb-3 flex items-center gap-3.5 lg:mt-auto lg:mb-24 lg:w-[350px] lg:rounded-panel lg:bg-[#0b2f45]/72 lg:p-3 lg:backdrop-blur-md">
           <div className="relative hidden size-[84px] shrink-0 overflow-hidden rounded-ctl bg-[#d5e8f2] lg:block">
             {photo ? <div key={photo} className="arrive absolute inset-0"><Photo id={photo} sizes="96px" decorative /></div> : (
               <svg viewBox="-5700 -5900 8000 8900" className="size-full" role="img" aria-label="Malawi on the map of Africa">

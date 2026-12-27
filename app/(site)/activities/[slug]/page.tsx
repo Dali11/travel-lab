@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AddToTrip } from "@/components/trips/AddToTrip";
-import { TripRow } from "@/components/trips/TripRow";
+import { TripCard } from "@/components/trips/TripCard";
 import { Photo, PhotoNote } from "@/components/ui/Photo";
 import { Price } from "@/components/ui/SiteState";
 import { withPhoto } from "@/lib/site";
@@ -50,7 +50,7 @@ export default async function ActivityPage({ params }: Props) {
           </div>
         </aside>
       </div>
-      {trips.length > 0 && <section className="mt-16"><h2 className="title-2 mb-6">Trips that include this</h2>{trips.map((t) => <TripRow key={t.slug} trip={t} catalog={catalog} />)}</section>}
+      {trips.length > 0 && <section className="mt-16"><h2 className="title-2 mb-6">Trips that include this</h2><div className="grid gap-6">{trips.map((t) => <TripCard key={t.slug} trip={t} catalog={catalog} wide />)}</div></section>}
     </div>
   );
 }

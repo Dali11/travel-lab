@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { StayRow } from "@/components/stays/StayRow";
 import { AddToTrip } from "@/components/trips/AddToTrip";
-import { TripRow } from "@/components/trips/TripRow";
+import { TripCard } from "@/components/trips/TripCard";
 import { MalawiMap } from "@/components/ui/MalawiMap";
 import { Months } from "@/components/ui/Months";
 import { Photo, PhotoNote } from "@/components/ui/Photo";
@@ -65,7 +65,7 @@ export default async function DestinationPage({ params }: Props) {
           </section>
         )}
         {stays.length > 0 && <section className="mt-16"><h2 className="title-2 mb-6">Where to stay</h2>{stays.map((s) => <StayRow key={s.slug} stay={s} destinations={catalog.destinations} />)}</section>}
-        {trips.length > 0 && <section className="mt-16"><h2 className="title-2 mb-6">Trips that come here</h2>{trips.map((t) => <TripRow key={t.slug} trip={t} catalog={catalog} />)}</section>}
+        {trips.length > 0 && <section className="mt-16"><h2 className="title-2 mb-6">Trips that come here</h2><div className="grid gap-6">{trips.map((t) => <TripCard key={t.slug} trip={t} catalog={catalog} wide />)}</div></section>}
       </div>
     </>
   );

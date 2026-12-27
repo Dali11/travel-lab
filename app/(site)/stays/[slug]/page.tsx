@@ -4,7 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { StayPrice } from "@/components/stays/StayRow";
 import { AddToTrip } from "@/components/trips/AddToTrip";
-import { TripRow } from "@/components/trips/TripRow";
+import { TripCard } from "@/components/trips/TripCard";
 import { MalawiMap } from "@/components/ui/MalawiMap";
 import { Photo } from "@/components/ui/Photo";
 import { photos } from "@/lib/catalog/photos";
@@ -65,7 +65,7 @@ export default async function StayPage({ params }: Props) {
           </ul>
         </section>
       )}
-      {trips.length > 0 && <section className="mt-16"><h2 className="title-2 mb-6">Trips that stay here</h2>{trips.map((t) => <TripRow key={t.slug} trip={t} catalog={catalog} />)}</section>}
+      {trips.length > 0 && <section className="mt-16"><h2 className="title-2 mb-6">Trips that stay here</h2><div className="grid gap-6">{trips.map((t) => <TripCard key={t.slug} trip={t} catalog={catalog} wide />)}</div></section>}
     </div>
   );
 }
