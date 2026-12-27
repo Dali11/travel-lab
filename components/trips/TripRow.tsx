@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Photo } from "@/components/ui/Photo";
 import { Price } from "@/components/ui/SiteState";
 import { priceTrip, tripRoute, type Party } from "@/lib/catalog/view";
+import { SaveButton } from "@/components/saved/SaveButton";
 import type { Catalog, Trip } from "@/lib/catalog/types";
 
 export function TripRow({ trip, catalog, party, query = "" }: { trip: Trip; catalog: Catalog; party?: Party; query?: string }) {
@@ -25,6 +26,7 @@ export function TripRow({ trip, catalog, party, query = "" }: { trip: Trip; cata
         <p className="text-[0.94rem] text-slate">per person{party?.adults || party?.children ? "" : ", two sharing"}</p>
         {price.unpriced > 0 && <p className="mt-1 text-[0.94rem] text-slate">plus {price.unpriced} {price.unpriced === 1 ? "item" : "items"} priced in your quote</p>}
       </div>
+      <SaveButton id={`trip:${trip.slug}`} name={trip.name} onPhoto className="absolute top-9 left-2 z-10" />
     </article>
   );
 }

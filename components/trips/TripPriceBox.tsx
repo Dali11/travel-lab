@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import { EstimateLines } from "@/components/booking/EstimateLines";
 import { Price } from "@/components/ui/SiteState";
 import { formatDate, isDate, today } from "@/lib/dates";
@@ -8,9 +7,10 @@ import { draftFromTrip, emptyDraft, MAX_PARTY } from "@/lib/draft";
 import { estimate } from "@/lib/pricing";
 import type { Catalog, Trip } from "@/lib/catalog/types";
 import { StartTrip } from "./StartTrip";
+import { useTripParty } from "./TripParty";
 
-export function TripPriceBox({ trip, catalog, initial }: { trip: Trip; catalog: Pick<Catalog, "stays" | "activities" | "destinations" | "rates">; initial: { startDate: string; adults: number; children: number } }) {
-  const [party, setParty] = useState(initial);
+export function TripPriceBox({ trip, catalog }: { trip: Trip; catalog: Pick<Catalog, "stays" | "activities" | "destinations" | "rates"> }) {
+  const [party, setParty] = useTripParty();
   const price = estimate(draftFromTrip(trip, { ...emptyDraft, ...party }), catalog);
   const count = (key: "adults" | "children", min: number, max: number) => (
     <select className="input" value={party[key]} onChange={(e) => setParty({ ...party, [key]: Number(e.target.value) })}>
@@ -18,7 +18,7 @@ export function TripPriceBox({ trip, catalog, initial }: { trip: Trip; catalog: 
     </select>
   );
   return (
-    <section aria-label="Price and booking" className="panel p-5 sm:p-6">
+    <section id="price" aria-label="Price and booking" className="panel p-5 sm:p-6">
       <p className="text-slate">Estimate for {party.adults + party.children} {party.adults + party.children === 1 ? "person" : "people"}</p>
       <p className="text-[2rem] leading-tight font-bold [font-stretch:110%]" aria-live="polite"><Price usd={price.total} /></p>
       <p className="text-slate"><Price usd={price.perPerson} /> per person{price.unpriced > 0 && `, plus ${price.unpriced} ${price.unpriced === 1 ? "item" : "items"} priced in your quote`}</p>

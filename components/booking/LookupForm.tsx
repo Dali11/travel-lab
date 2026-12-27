@@ -1,10 +1,14 @@
 "use client";
 
 import { useActionState } from "react";
-import { lookUpBooking } from "@/app/(site)/booking/actions";
+import { lookUpBooking, type LookupState } from "@/app/(site)/booking/actions";
+import { unanswered } from "@/lib/connection";
+
+const send = (state: LookupState, form: FormData): Promise<LookupState> =>
+  lookUpBooking(state, form).catch((error) => ({ error: unanswered(error), reference: String(form.get("reference")), email: String(form.get("email")) }));
 
 export function LookupForm() {
-  const [state, action, pending] = useActionState(lookUpBooking, {});
+  const [state, action, pending] = useActionState(send, {});
   return (
     <form action={action} className="grid max-w-[460px] gap-5" key={`${state.reference}|${state.email}`}>
       {state.error && <p role="alert" className="error-text rounded-ctl border-2 border-alert px-4 py-3">{state.error}</p>}

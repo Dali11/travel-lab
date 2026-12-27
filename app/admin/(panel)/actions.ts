@@ -117,12 +117,13 @@ export async function addNote(_: ActionState, form: FormData): Promise<ActionSta
   return { done: "Note added." };
 }
 
-export async function setEnquiryHandled(form: FormData) {
+export async function setEnquiryHandled(_: ActionState, form: FormData): Promise<ActionState> {
   await requireAdmin();
   const id = Number(form.get("id"));
-  if (!Number.isInteger(id)) return;
+  if (!Number.isInteger(id)) return { error: "This message no longer exists." };
   await getDb().update(enquiries).set({ handled: form.get("handled") === "1" }).where(eq(enquiries.id, id));
   revalidatePath("/admin", "layout");
+  return {};
 }
 
 export async function savePrice(_: ActionState, form: FormData): Promise<ActionState> {

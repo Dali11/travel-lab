@@ -57,7 +57,7 @@ export function BookingSteps({ example, headingLevel: H = "h3" }: { example: Exa
       {bookingSteps.map((step, i) => (
         <li key={step.title} className={`sticky flex min-h-[450px] flex-col rounded-[18px] p-5 shadow-[0_-10px_24px_-14px_rgb(42_36_26/0.5)] md:static md:p-6 md:shadow-none ${looks[i]}`} style={{ top: `${84 + i * 14}px` }}>
           <Scene>{scenes[i]}</Scene>
-          <H className="mt-6 text-[1.6rem]"><span className="mr-2.5">{i + 1}.</span>{step.title}</H>
+          <H className="display mt-6 text-[1.95rem]"><span className="mr-2.5">{i + 1}.</span>{step.title}</H>
           <p className="mt-2">{step.text}</p>
         </li>
       ))}

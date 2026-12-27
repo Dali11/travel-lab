@@ -71,28 +71,24 @@ export function MapExplorer({ destinations, tour }: { destinations: Destination[
   const [least, most] = place.suggestedNights;
   return (
     <div ref={root}>
-      <div className="absolute inset-0 -z-10 bg-deep" aria-hidden="true">
-        {seen.map((id) => (
-          <div key={id} className={`absolute inset-0 transition-opacity duration-1000 ${id === place.photo ? "opacity-100" : "opacity-0"}`}><Photo id={id} sizes="100vw" decorative className={id === place.photo ? "drift" : ""} /></div>
-        ))}
-        <div className="absolute inset-0 bg-linear-to-b from-deep/90 via-deep/70 to-deep/55" />
-      </div>
-
       <div className="grid gap-x-14 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-        <MalawiMap destinations={destinations} route={touring ? visited : []} line={false} selected={heading ?? here} onSelect={choose} tone="dark" title="Map of Malawi. Choose a place." className="map-big-labels mx-auto h-[490px] w-auto max-w-full overflow-visible md:h-[680px]">
+        <MalawiMap destinations={destinations} route={touring ? visited : []} line={false} selected={heading ?? here} onSelect={choose} tone="dark" satellite title="Map of Malawi. Choose a place." className="map-big-labels mx-auto h-[490px] w-auto max-w-full overflow-visible md:h-[680px]">
           {visited.slice(1).map((slug, i) => <path key={slug} d={flightPath(at(visited[i]), at(slug))} fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" strokeDasharray="1 8" pointerEvents="none" />)}
           <circle key={`ping-${heading ?? here}`} className="ping" cx={at(heading ?? here).x} cy={at(heading ?? here).y} r="26" fill="none" stroke="#fff" strokeWidth="3" pointerEvents="none" />
           {heading && <Flight key={`${here}-${heading}`} from={at(here)} to={at(heading)} duration={1700} size={0.8} trail="#fff" plane="#5da8d2" onArrive={() => { setVisited((v) => [...v, heading]); setHeading(null); }} />}
         </MalawiMap>
 
         {/* On a phone the card follows the map down the screen, so the plane and the place are seen together. */}
-        <div className="sticky bottom-3 z-10 mt-3 rounded-panel bg-white px-4 py-3.5 text-ink shadow-[0_16px_36px_-10px_rgb(0_0_0/0.6)] md:static md:mt-0 md:self-center md:p-7">
+        <div className="sticky bottom-3 z-10 mt-3 rounded-panel bg-white px-4 py-3.5 text-ink shadow-[0_16px_36px_-10px_rgb(0_0_0/0.6)] md:static md:mt-0 md:self-center md:p-0">
+          <Picture id={place.photo} seen={seen} className="relative hidden aspect-[16/9] overflow-hidden rounded-t-panel bg-shoal md:block" />
+          <div className="md:p-7">
           <div className="flex items-start gap-3">
+            <Picture id={place.photo} seen={seen} className="relative size-[72px] shrink-0 overflow-hidden rounded-ctl bg-shoal md:hidden" />
             <div key={here} className="arrive min-w-0 flex-1" aria-live={touring ? "off" : "polite"}>
               <p className="text-[0.94rem] text-slate">{previous ? `${describeLeg(legBetween(previous, here))} from ${find(previous).name}` : touring ? "Start here, at the main airport" : place.region}</p>
-              <h3 className="mt-0.5 text-[1.35rem] md:text-[2rem]">{place.name}</h3>
+              <h3 className="mt-0.5 text-[1.35rem] md:font-(family-name:--font-display) md:text-[2.4rem] md:font-medium">{place.name}</h3>
               <p className="mt-2 hidden text-lg md:block">{place.summary}</p>
-              <p className="mt-1 hidden text-slate md:block">Most people stay {least === most ? least : `${least} to ${most}`} {most === 1 ? "night" : "nights"}.{!photos[place.photo].inMalawi && " Background photo is illustrative."}</p>
+              <p className="mt-1 hidden text-slate md:block">Most people stay {least === most ? least : `${least} to ${most}`} {most === 1 ? "night" : "nights"}.{!photos[place.photo].inMalawi && " Illustrative photo."}</p>
             </div>
             <PlayButton playing={playing && touring} onClick={resume} />
           </div>
@@ -101,8 +97,20 @@ export function MapExplorer({ destinations, tour }: { destinations: Destination[
             <Link href={`/destinations/${here}`} className="link">Read more</Link>
           </div>
           <p className="mt-3 border-t border-line pt-2.5 text-[0.94rem] md:pt-3">{touring ? <>Stop {visited.length} of {tour.stops.length} on <Link href={`/trips/${tour.slug}`} className="link">{tour.name}</Link></> : "Tap another place to fly there."}</p>
+          </div>
         </div>
       </div>
+    </div>
+  );
+}
+
+/** The place's photo, fading over the last one. */
+function Picture({ id, seen, className }: { id: PhotoId; seen: PhotoId[]; className: string }) {
+  return (
+    <div className={className} aria-hidden="true">
+      {seen.map((photo) => (
+        <div key={photo} className={`absolute inset-0 transition-opacity duration-700 ${photo === id ? "opacity-100" : "opacity-0"}`}><Photo id={photo} sizes="(min-width: 768px) 560px, 96px" decorative /></div>
+      ))}
     </div>
   );
 }

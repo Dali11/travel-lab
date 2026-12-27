@@ -14,11 +14,17 @@ type SiteState = {
   currency: Currency;
   setCurrency: (currency: Currency) => void;
   price: (usd: number) => string;
+  /** Things the visitor has put aside, newest last. */
+  saved: SavedId[];
+  toggleSaved: (id: SavedId) => void;
 };
+
+export type SavedId = `${"trip" | "stay" | "activity"}:${string}`;
 
 const Context = createContext<SiteState | null>(null);
 const DRAFT_KEY = "travel-lab.trip.v1";
 const CURRENCY_KEY = "travel-lab.currency";
+const SAVED_KEY = "travel-lab.saved.v1";
 
 function read(key: string): string | null {
   try {
@@ -48,16 +54,26 @@ function restore(): Draft {
   return emptyDraft;
 }
 
+function restoreSaved(): SavedId[] {
+  try {
+    const saved = JSON.parse(read(SAVED_KEY) ?? "[]");
+    return Array.isArray(saved) ? saved.filter((id): id is SavedId => typeof id === "string" && /^(trip|stay|activity):[\w-]+$/.test(id)) : [];
+  } catch {
+    return [];
+  }
+}
+
 export function SiteStateProvider({ rates, children }: { rates: Rates; children: React.ReactNode }) {
-  const [state, setState] = useState<{ ready: boolean; draft: Draft; currency: Currency }>({ ready: false, draft: emptyDraft, currency: "USD" });
+  const [state, setState] = useState<{ ready: boolean; draft: Draft; currency: Currency; saved: SavedId[] }>({ ready: false, draft: emptyDraft, currency: "USD", saved: [] });
 
   useEffect(() => {
     const saved = read(CURRENCY_KEY);
     // Saved state can only be read after hydration, or the markup would differ.
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setState({ ready: true, draft: restore(), currency: isCurrency(saved) ? saved : "USD" });
+    setState({ ready: true, draft: restore(), currency: isCurrency(saved) ? saved : "USD", saved: restoreSaved() });
     const sync = (event: StorageEvent) => {
       if (event.key === DRAFT_KEY) setState((s) => ({ ...s, draft: restore() }));
+      if (event.key === SAVED_KEY) setState((s) => ({ ...s, saved: restoreSaved() }));
     };
     window.addEventListener("storage", sync);
     return () => window.removeEventListener("storage", sync);
@@ -66,6 +82,10 @@ export function SiteStateProvider({ rates, children }: { rates: Rates; children:
   useEffect(() => {
     if (state.ready) write(DRAFT_KEY, JSON.stringify(state.draft));
   }, [state.ready, state.draft]);
+
+  useEffect(() => {
+    if (state.ready) write(SAVED_KEY, JSON.stringify(state.saved));
+  }, [state.ready, state.saved]);
 
   const setDraft = useCallback<SiteState["setDraft"]>((next) => {
     setState((s) => ({ ...s, draft: typeof next === "function" ? next(s.draft) : next }));
@@ -76,9 +96,13 @@ export function SiteStateProvider({ rates, children }: { rates: Rates; children:
     setState((s) => ({ ...s, currency }));
   }, []);
 
+  const toggleSaved = useCallback((id: SavedId) => {
+    setState((s) => ({ ...s, saved: s.saved.includes(id) ? s.saved.filter((x) => x !== id) : [...s.saved, id] }));
+  }, []);
+
   const value = useMemo(
-    () => ({ ...state, setDraft, clearDraft, setCurrency, price: (usd: number) => money(usd, state.currency, rates) }),
-    [state, setDraft, clearDraft, setCurrency, rates],
+    () => ({ ...state, setDraft, clearDraft, setCurrency, toggleSaved, price: (usd: number) => money(usd, state.currency, rates) }),
+    [state, setDraft, clearDraft, setCurrency, toggleSaved, rates],
   );
   return <Context.Provider value={value}>{children}</Context.Provider>;
 }

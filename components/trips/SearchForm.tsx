@@ -6,10 +6,10 @@ import type { Destination } from "@/lib/catalog/types";
 type Values = { to?: string; interest?: string; start?: string; nights?: number; adults?: number; children?: number };
 
 /** A plain GET form, so searches work without JavaScript and can be shared. */
-export function SearchForm({ destinations, values = {} }: { destinations: Destination[]; values?: Values }) {
+export function SearchForm({ destinations, values = {}, short = false }: { destinations: Destination[]; values?: Values; /** Leaves out the interest and the party on phones, to fit the first screen. */ short?: boolean }) {
   const range = (from: number, to: number) => Array.from({ length: to - from + 1 }, (_, i) => from + i);
   return (
-    <form action="/trips" className="grid grid-cols-2 items-end gap-x-3 gap-y-4 lg:grid-cols-[1.5fr_1.3fr_1.2fr_0.9fr_0.75fr_0.75fr_auto]">
+    <form action="/trips" className="grid grid-cols-2 items-end gap-x-3 gap-y-3 sm:gap-y-4 lg:grid-cols-[1.5fr_1.3fr_1.2fr_0.9fr_0.75fr_0.75fr_auto]">
       <label className="field col-span-2 sm:col-span-1">
         <span className="label">Going to</span>
         <select name="to" defaultValue={values.to ?? ""} className="input">
@@ -21,7 +21,7 @@ export function SearchForm({ destinations, values = {} }: { destinations: Destin
           ))}
         </select>
       </label>
-      <label className="field col-span-2 sm:col-span-1">
+      <label className={`field col-span-2 sm:col-span-1 ${short ? "max-sm:hidden" : ""}`}>
         <span className="label">Interested in</span>
         <select name="interest" defaultValue={values.interest ?? ""} className="input">
           <option value="">Everything</option>
@@ -39,11 +39,11 @@ export function SearchForm({ destinations, values = {} }: { destinations: Destin
           {[2, 4, 6, 8, 10, 14].map((n) => <option key={n} value={n}>About {n}</option>)}
         </select>
       </label>
-      <label className="field">
+      <label className={`field ${short ? "max-sm:hidden" : ""}`}>
         <span className="label">Adults</span>
         <select name="adults" defaultValue={values.adults ?? 2} className="input">{range(1, MAX_PARTY).map((n) => <option key={n}>{n}</option>)}</select>
       </label>
-      <label className="field">
+      <label className={`field ${short ? "max-sm:hidden" : ""}`}>
         <span className="label">Children</span>
         <select name="children" defaultValue={values.children ?? 0} className="input">{range(0, 10).map((n) => <option key={n}>{n}</option>)}</select>
       </label>

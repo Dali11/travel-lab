@@ -8,6 +8,9 @@ import { TripRow } from "@/components/trips/TripRow";
 import { MalawiMap } from "@/components/ui/MalawiMap";
 import { Photo } from "@/components/ui/Photo";
 import { photos } from "@/lib/catalog/photos";
+import { withPhoto } from "@/lib/site";
+import { ShareButton } from "@/components/ui/ShareButton";
+import { SaveButton } from "@/components/saved/SaveButton";
 import { getCatalog } from "@/lib/catalog/server";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -17,7 +20,7 @@ export const generateStaticParams = async () => (await getCatalog()).stays.map((
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const stay = (await getCatalog()).stays.find((s) => s.slug === slug);
-  return stay ? { title: stay.name, description: stay.summary } : {};
+  return stay ? withPhoto({ title: stay.name, description: stay.summary }, stay.photo) : {};
 }
 
 export default async function StayPage({ params }: Props) {
@@ -36,6 +39,7 @@ export default async function StayPage({ params }: Props) {
         <div>
           <h1 className="title-1">{stay.name}</h1>
           <p className="mt-3 text-lg">{stay.kind} in <Link href={`/destinations/${place.slug}`} className="link">{place.name}</Link>{stay.rooms && `, ${stay.rooms} rooms`}</p>
+          <div className="mt-5 flex flex-wrap items-center gap-2.5"><SaveButton id={`stay:${stay.slug}`} name={stay.name} words /><ShareButton title={stay.name} /></div>
           <div className="relative mt-7 aspect-[16/9] overflow-hidden rounded-panel bg-shoal">
             {stay.imageUrl ? <Image src={stay.imageUrl} alt={stay.name} fill sizes="(min-width: 1024px) 800px, 100vw" className="object-cover" priority unoptimized /> : <Photo id={stay.photo} sizes="(min-width: 1024px) 800px, 100vw" priority />}
           </div>

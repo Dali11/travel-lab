@@ -8,6 +8,7 @@ import { MalawiMap } from "@/components/ui/MalawiMap";
 import { Months } from "@/components/ui/Months";
 import { Photo, PhotoNote } from "@/components/ui/Photo";
 import { describeLeg, legBetween } from "@/lib/catalog/drive";
+import { withPhoto } from "@/lib/site";
 import { getCatalog } from "@/lib/catalog/server";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -17,7 +18,7 @@ export const generateStaticParams = async () => (await getCatalog()).destination
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const place = (await getCatalog()).destinations.find((d) => d.slug === slug);
-  return place ? { title: place.name, description: place.summary } : {};
+  return place ? withPhoto({ title: place.name, description: place.summary }, place.photo) : {};
 }
 
 export default async function DestinationPage({ params }: Props) {
