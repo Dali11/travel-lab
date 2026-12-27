@@ -50,6 +50,7 @@ Without the email settings nobody is notified. Requests still appear in `/admin`
 | `lib/catalog/` | Destinations, stays, activities, trips, photos and default prices |
 | `components/home/flight-scene.ts` | The 3D flight at the top of the home page, drawn with three.js. Loaded after the page; `public/flight/still-*.jpg` shows first, and stays if the device cannot draw 3D |
 | `scripts/make-terrain.py` | Builds the satellite and height pictures in `public/flight/`. Its map bounds must match `flight-scene.ts` |
+| `lib/travel-facts.ts` | Visa rules, flights into Malawi and the seasons, with their sources. Check them again before changing the date |
 | `lib/services.ts` | Air tickets, visa help, transfers and courses: the wording on the services page, menu and footer |
 | `lib/pricing.ts` | How an estimate is worked out |
 | `lib/content.ts` | Booking steps and common questions |

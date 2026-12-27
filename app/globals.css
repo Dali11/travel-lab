@@ -167,6 +167,7 @@
   @media (min-width: 1024px) {
     .hero-shade { background: linear-gradient(rgb(6 46 72 / 0.5), rgb(6 46 72 / 0) 22%), radial-gradient(ellipse 60% 105% at 6% 44%, rgb(6 46 72 / 0.74), rgb(6 46 72 / 0.46) 52%, rgb(6 46 72 / 0) 100%); }
   }
+  .flights-map { mask: linear-gradient(#0000, #000 9%, #000 91%, #0000); }
   .trip-shade { background: linear-gradient(rgb(7 28 41 / 0.45), rgb(7 28 41 / 0.05) 34%, rgb(7 28 41 / 0.5) 58%, rgb(7 28 41 / 0.88)); }
   /* The phone menu covers the whole screen and slides in from the side its button is on. */
   .menu[open] { animation: menu 260ms cubic-bezier(0.2, 0.7, 0.2, 1); }
