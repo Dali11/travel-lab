@@ -3,16 +3,18 @@ import Link from "next/link";
 import { PageHead } from "@/components/ui/PageHead";
 import { getSettings } from "@/lib/catalog/server";
 import { ContactForm } from "./ContactForm";
+import { TOPICS } from "./topics";
 
 export const metadata: Metadata = { title: "Contact", description: "Ask Travel Lab Malawi about a trip to Malawi or an existing booking." };
 
-export default async function ContactPage() {
+export default async function ContactPage({ searchParams }: { searchParams: Promise<{ topic?: string | string[] }> }) {
+  const { topic } = await searchParams;
   const { contactEmail, contactPhone, whatsapp } = await getSettings();
   return (
     <>
       <PageHead title="Contact us"><p>Ask about a route, a group, or anything the site does not answer.</p></PageHead>
       <div className="wrap grid gap-14 md:grid-cols-[minmax(0,560px)_1fr]">
-        <ContactForm />
+        <ContactForm key={String(topic)} topic={TOPICS.find((t) => t === topic)} />
         <div className="grid content-start gap-8">
           {(contactEmail || contactPhone || whatsapp) && (
             <div><h2 className="title-3">Reach us directly</h2>

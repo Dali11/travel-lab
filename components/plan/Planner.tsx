@@ -160,6 +160,7 @@ export function Planner({ catalog, shared }: { catalog: Catalog; shared: string 
                 <div className="mt-5 grid gap-2.5">
                   {tooLong ? <button type="button" disabled className="btn btn-go">Continue to booking</button> : <Link href="/book" className="btn btn-go">Continue to booking</Link>}
                   <button type="button" className="btn btn-plain" onClick={share}>Copy a link to this trip</button>
+                  <a className="btn btn-plain" target="_blank" rel="noreferrer" href={`https://wa.me/?text=${encodeURIComponent(`Our trip to Malawi: ${window.location.origin}/plan?t=${encodeDraft(draft)}`)}`}>Send it on WhatsApp</a>
                 </div>
                 <p role="status" className="hint mt-2">{copied === "yes" && "Link copied. Anyone with it can open a copy of this trip."}{copied === "failed" && "Your browser blocked copying. Allow clipboard access and try again."}</p>
                 <details className="mt-4 border-t border-line pt-4"><summary className="font-semibold">What makes up this price</summary><div className="mt-3"><EstimateLines estimate={price} /></div></details>

@@ -48,6 +48,7 @@ Without the email settings nobody is notified. Requests still appear in `/admin`
 | Path | What it holds |
 | --- | --- |
 | `lib/catalog/` | Destinations, stays, activities, trips, photos and default prices |
+| `lib/services.ts` | Air tickets, visa help, transfers and courses: the wording on the services page, menu and footer |
 | `lib/pricing.ts` | How an estimate is worked out |
 | `lib/content.ts` | Booking steps and common questions |
 | `app/(site)/` | Public pages |

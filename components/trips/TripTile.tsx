@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Photo } from "@/components/ui/Photo";
 import { Price } from "@/components/ui/SiteState";
 import { priceTrip, tripRoute } from "@/lib/catalog/view";
+import { SaveButton } from "@/components/saved/SaveButton";
 import type { Catalog, Trip } from "@/lib/catalog/types";
 
 /** A trip as a large picture, for the home page. */
@@ -18,6 +19,7 @@ export function TripTile({ trip, catalog, className = "" }: { trip: Trip; catalo
         </div>
         <p><span className="text-[1.5rem] font-bold"><Price usd={price.perPerson} /></span><span className="block text-[0.94rem]">per person, two sharing{price.unpriced > 0 && <>,<br />plus {price.unpriced} priced in your quote</>}</span></p>
       </div>
+      <SaveButton id={`trip:${trip.slug}`} name={trip.name} onPhoto className="absolute top-3 right-3 z-10" />
     </article>
   );
 }

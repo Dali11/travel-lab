@@ -5,6 +5,9 @@ import { AddToTrip } from "@/components/trips/AddToTrip";
 import { TripRow } from "@/components/trips/TripRow";
 import { Photo, PhotoNote } from "@/components/ui/Photo";
 import { Price } from "@/components/ui/SiteState";
+import { withPhoto } from "@/lib/site";
+import { ShareButton } from "@/components/ui/ShareButton";
+import { SaveButton } from "@/components/saved/SaveButton";
 import { getCatalog } from "@/lib/catalog/server";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -14,7 +17,7 @@ export const generateStaticParams = async () => (await getCatalog()).activities.
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const activity = (await getCatalog()).activities.find((a) => a.slug === slug);
-  return activity ? { title: activity.name, description: activity.summary } : {};
+  return activity ? withPhoto({ title: activity.name, description: activity.summary }, activity.photo) : {};
 }
 
 export default async function ActivityPage({ params }: Props) {
@@ -31,6 +34,7 @@ export default async function ActivityPage({ params }: Props) {
         <div>
           <h1 className="title-1">{activity.name}</h1>
           <p className="mt-4 max-w-[60ch] text-lg">{activity.summary}</p>
+          <div className="mt-5 flex flex-wrap items-center gap-2.5"><SaveButton id={`activity:${activity.slug}`} name={activity.name} words /><ShareButton title={activity.name} /></div>
           <div className="relative mt-7 aspect-[16/9] overflow-hidden rounded-panel bg-shoal"><Photo id={activity.photo} sizes="(min-width: 1024px) 800px, 100vw" priority /></div>
           <PhotoNote id={activity.photo} />
           <p className="mt-7 max-w-[62ch] text-lg leading-relaxed">{activity.detail}</p>

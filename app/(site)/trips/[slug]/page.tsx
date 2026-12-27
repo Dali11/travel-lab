@@ -1,14 +1,20 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { SaveButton } from "@/components/saved/SaveButton";
+import { MonthPrices } from "@/components/trips/MonthPrices";
+import { PriceBar } from "@/components/trips/PriceBar";
+import { TripPartyProvider } from "@/components/trips/TripParty";
 import { TripPriceBox } from "@/components/trips/TripPriceBox";
 import { MalawiMap } from "@/components/ui/MalawiMap";
 import { Photo, PhotoNote } from "@/components/ui/Photo";
+import { ShareButton } from "@/components/ui/ShareButton";
 import { describeLeg, routeLegs } from "@/lib/catalog/drive";
 import { getCatalog } from "@/lib/catalog/server";
 import { tripRoute } from "@/lib/catalog/view";
 import { isDate, today } from "@/lib/dates";
 import { MAX_PARTY } from "@/lib/draft";
+import { withPhoto } from "@/lib/site";
 import { nightsOf } from "@/lib/pricing";
 
 type Props = { params: Promise<{ slug: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> };
@@ -16,7 +22,7 @@ type Props = { params: Promise<{ slug: string }>; searchParams: Promise<Record<s
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const trip = (await getCatalog()).trips.find((t) => t.slug === slug);
-  return trip ? { title: trip.name, description: `${trip.summary} ${nightsOf(trip)} nights.` } : {};
+  return trip ? withPhoto({ title: trip.name, description: `${trip.summary} ${nightsOf(trip)} nights.` }, trip.photo) : {};
 }
 
 const gatewayName = { lilongwe: "Lilongwe", blantyre: "Blantyre" };
@@ -35,17 +41,19 @@ export default async function TripPage({ params, searchParams }: Props) {
   const firstNight = trip.stops.map((_, i) => trip.stops.slice(0, i).reduce((sum, s) => sum + s.nights, 1));
 
   return (
+    <TripPartyProvider initial={initial}>
     <div className="wrap pt-6">
       <p className="text-[0.96rem]"><Link href="/trips" className="link">All trips</Link></p>
       <div className="mt-6 grid gap-x-14 gap-y-10 lg:grid-cols-[minmax(0,1fr)_380px]">
         <div>
           <h1 className="title-1">{trip.name}</h1>
           <p className="mt-4 text-lg"><strong className="font-semibold">{nightsOf(trip)} nights</strong> in {tripRoute(trip, catalog).join(", ")}</p>
+          <div className="mt-5 flex flex-wrap items-center gap-2.5"><SaveButton id={`trip:${trip.slug}`} name={trip.name} words /><ShareButton title={trip.name} /></div>
           <div className="relative mt-7 aspect-[16/9] overflow-hidden rounded-panel bg-shoal"><Photo id={trip.photo} sizes="(min-width: 1024px) 780px, 100vw" priority /></div>
           <PhotoNote id={trip.photo} />
           <p className="mt-7 max-w-[62ch] text-xl leading-relaxed">{trip.pitch}</p>
         </div>
-        <div className="lg:row-span-2"><div className="lg:sticky lg:top-24"><TripPriceBox trip={trip} catalog={catalog} initial={initial} /></div></div>
+        <div className="lg:row-span-2"><div className="lg:sticky lg:top-24"><TripPriceBox trip={trip} catalog={catalog} /></div></div>
 
         <div>
           <h2 className="title-2">Day by day</h2>
@@ -76,8 +84,11 @@ export default async function TripPage({ params, searchParams }: Props) {
             </ol>
             <MalawiMap destinations={catalog.destinations} route={trip.stops.map((s) => s.destination)} start={trip.start} end={trip.end} labels="route" title={`Route of ${trip.name}`} className="mx-auto h-[520px] w-auto max-w-full overflow-visible md:sticky md:top-24" />
           </div>
+          <div className="mt-16"><MonthPrices trip={trip} catalog={catalog} /></div>
         </div>
       </div>
+      <PriceBar trip={trip} catalog={catalog} target="price" />
     </div>
+    </TripPartyProvider>
   );
 }

@@ -3,6 +3,7 @@ import { MapExplorer } from "@/components/explore/MapExplorer";
 import { StayRow } from "@/components/stays/StayRow";
 import { BookingSteps } from "@/components/home/BookingSteps";
 import { HeroJourney, type HeroStop } from "@/components/home/HeroJourney";
+import { ServiceTickets } from "@/components/services/ServiceTickets";
 import { SearchForm } from "@/components/trips/SearchForm";
 import { TripTile } from "@/components/trips/TripTile";
 import { getCatalog } from "@/lib/catalog/server";
@@ -34,15 +35,12 @@ export default async function Home() {
 
   return (
     <>
-      <HeroJourney arrivalPhoto="lake-sailboats" stops={HERO} destinations={catalog.destinations}>
+      <HeroJourney arrivalPhoto="lake-sailboats" stops={HERO} destinations={catalog.destinations} search={<SearchForm destinations={catalog.destinations} short />}>
         <h1 className="title-1">Come to Malawi, the warm heart of Africa</h1>
-        <p className="mt-5 max-w-[36ch] text-lg lg:text-xl">Swim in Africa’s third-largest lake, meet elephants from a boat and walk in the mountains. Plan it from home and we arrange it here.</p>
+        <p className="mt-3 max-w-[36ch] lg:mt-5 lg:text-xl"><span className="max-lg:hidden">Swim in Africa’s third-largest lake, meet elephants from a boat and walk in the mountains. </span>Plan it from home and we arrange it here.</p>
       </HeroJourney>
-      <div className="wrap relative z-20 -mt-12 lg:-mt-20">
-        <div className="panel p-5 shadow-[0_18px_40px_-18px_rgb(42_36_26/0.5)] md:p-6"><SearchForm destinations={catalog.destinations} /></div>
-      </div>
 
-      <section className="wrap mt-20">
+      <section className="wrap mt-14 lg:mt-36">
         <div className="mb-7 flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
           <h2 className="title-2 max-w-[22ch]">Ready-made trips you can book or change</h2>
           <Link href="/trips" className="link">See all {catalog.trips.length} trips</Link>
@@ -64,6 +62,14 @@ export default async function Home() {
         <h2 className="title-2">How booking works</h2>
         <div className="mt-8"><BookingSteps example={exampleTrip(catalog)} /></div>
         <p className="mt-8"><Link href="/how-booking-works" className="link">Payments, changes and cancellations</Link></p>
+      </section>
+
+      <section className="wrap mt-20">
+        <div className="mb-7 flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
+          <h2 className="title-2">More than the trip itself</h2>
+          <Link href="/services" className="link">All services</Link>
+        </div>
+        <ServiceTickets headingLevel="h3" />
       </section>
 
       <section className="wrap mt-20">
