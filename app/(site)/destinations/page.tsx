@@ -15,7 +15,7 @@ export default async function DestinationsPage() {
   return (
     <>
       <PageHead title="Where to go in Malawi"><p>The country is long and narrow, with the lake down one side. Most trips cover the south, the lake or the north, not all three.</p></PageHead>
-      <section className="on-dark relative isolate overflow-clip py-12 text-white md:py-16"><div className="wrap"><h2 className="sr-only">Map</h2><MapExplorer destinations={destinations} tour={tourOf(catalog)} /></div></section>
+      <section className="on-dark relative isolate overflow-clip bg-deep py-12 text-white md:py-16"><div className="wrap"><h2 className="sr-only">Map</h2><MapExplorer destinations={destinations} tour={tourOf(catalog)} /></div></section>
       <div className="wrap mt-16 grid gap-12 lg:grid-cols-3">
         {(["North", "Central", "South"] as const).map((region) => (
           <section key={region}>

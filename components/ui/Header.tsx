@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { currencies, nightsOf, type Currency } from "@/lib/pricing";
 import { contactLink, services } from "@/lib/services";
 import { LOGO_GLOBE, LOGO_PLANE, LOGO_SWOOSH, LOGO_WORDS } from "./logo-paths";
@@ -41,6 +41,15 @@ export function Logo({ onDark = false, className = "h-11 md:h-12" }: { onDark?: 
 export function Header({ phone = "", whatsapp = "" }: { phone?: string; whatsapp?: string }) {
   const pathname = usePathname();
   const { ready, draft, currency, setCurrency, saved } = useSite();
+  // On the home page the header starts clear, over the flight, and turns white once the page moves.
+  const [moved, setMoved] = useState(false);
+  const clear = pathname === "/" && !moved;
+  useEffect(() => {
+    const check = () => setMoved(window.scrollY > 24);
+    check();
+    window.addEventListener("scroll", check, { passive: true });
+    return () => window.removeEventListener("scroll", check);
+  }, []);
   const menu = useRef<HTMLDialogElement>(null);
   const close = () => menu.current?.close();
   const nights = ready ? nightsOf(draft) : 0;
@@ -56,21 +65,21 @@ export function Header({ phone = "", whatsapp = "" }: { phone?: string; whatsapp
   );
 
   return (
-    <header className="no-print sticky top-0 z-40 border-b border-line bg-white">
+    <header className={`no-print top-0 z-40 border-b transition-colors duration-300 ${pathname === "/" ? "fixed inset-x-0" : "sticky"} ${clear ? "on-dark border-white/20 text-white" : "border-line bg-white"}`}>
       <div className="wrap flex h-[68px] items-center gap-3 sm:gap-6">
-        <Link href="/" aria-label="Travel Lab Malawi home" className="shrink-0"><Logo className="h-10 sm:h-11 md:h-12" /></Link>
+        <Link href="/" aria-label="Travel Lab Malawi home" className="shrink-0"><Logo onDark={clear} className="h-10 sm:h-11 md:h-12" /></Link>
         <nav aria-label="Main" className="hidden lg:flex xl:ml-4 xl:gap-1">
           {NAV.map((item) => (
             <Link key={item.href} href={item.href} aria-current={active(item.href) ? "page" : undefined}
-              className="rounded-ctl px-2.5 py-2 text-[0.96rem] whitespace-nowrap xl:px-3 font-medium hover:bg-shoal aria-[current=page]:text-water aria-[current=page]:underline aria-[current=page]:decoration-2 aria-[current=page]:underline-offset-8">
+              className="rounded-ctl px-2.5 py-2 text-[0.96rem] whitespace-nowrap xl:px-3 font-medium hover:bg-sky/20 aria-[current=page]:text-water aria-[current=page]:underline aria-[current=page]:decoration-2 aria-[current=page]:underline-offset-8">
               {item.label}
             </Link>
           ))}
         </nav>
         <div className="ml-auto flex items-center gap-1 sm:gap-3">
           <Link href="/booking" className="hidden px-2 text-[0.96rem] font-medium whitespace-nowrap hover:underline xl:block">Find my booking</Link>
-          <div className="hidden sm:block">{currencyPicker}</div>
-          <Link href="/saved" aria-label={saved.length ? `Saved, ${saved.length} ${saved.length === 1 ? "item" : "items"}` : "Saved"} aria-current={active("/saved") ? "page" : undefined} className="relative grid size-10 place-items-center rounded-ctl hover:bg-shoal aria-[current=page]:text-water">
+          <div className={`hidden sm:block ${clear ? "input-clear" : ""}`}>{currencyPicker}</div>
+          <Link href="/saved" aria-label={saved.length ? `Saved, ${saved.length} ${saved.length === 1 ? "item" : "items"}` : "Saved"} aria-current={active("/saved") ? "page" : undefined} className="relative grid size-10 place-items-center rounded-ctl hover:bg-sky/20 aria-[current=page]:text-water">
             <Heart filled={active("/saved")} />
             {saved.length > 0 && <span aria-hidden="true" className="absolute top-0 right-0 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-water px-1 text-[0.72rem] leading-none font-bold text-white">{saved.length}</span>}
           </Link>

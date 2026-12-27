@@ -10,12 +10,14 @@
 @theme {
   --font-sans: var(--font-mona), system-ui, sans-serif;
 
+  --font-display: var(--font-newsreader), Georgia, serif;
+
   --color-ink: #2a241a;
   --color-slate: #665d4c;
   --color-line: #dedacf;
   --color-shoal: #ebf4fa;
   --color-water: #1d6a94;
-  --color-deep: #2f291e;
+  --color-deep: #0c2b3e;
   --color-sky: #5da8d2;
   --color-sky-deep: #4797c4;
   --color-reef: #1a7457;
@@ -38,8 +40,8 @@
     line-height: 1.6;
   }
   h1, h2, h3 {
-    font-stretch: 112%;
-    font-weight: 680;
+    font-stretch: 106%;
+    font-weight: 660;
     line-height: 1.12;
     letter-spacing: -0.018em;
     text-wrap: balance;
@@ -73,8 +75,9 @@
   }
   @media (min-width: 768px) { .wrap { padding-inline: 32px; } }
 
-  .title-1 { font-size: clamp(2.1rem, 1.4rem + 3vw, 3.6rem); }
-  .title-2 { font-size: clamp(1.65rem, 1.3rem + 1.5vw, 2.4rem); }
+  .title-1, .title-2, .display { font-family: var(--font-display); font-weight: 500; font-optical-sizing: auto; letter-spacing: -0.022em; line-height: 1.04; }
+  .title-1 { font-size: clamp(2.5rem, 1.7rem + 3.4vw, 4.4rem); }
+  .title-2 { font-size: clamp(2.05rem, 1.6rem + 1.9vw, 3.1rem); }
   .title-3 { font-size: 1.25rem; }
 
   .btn {
@@ -127,6 +130,8 @@
     background-repeat: no-repeat;
     background-position: right 13px center;
   }
+  .input-clear .input { background-color: rgb(255 255 255 / 0.1); border-color: rgb(255 255 255 / 0.4) !important; color: #fff; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='white' stroke-width='2'%3E%3Cpath d='m1 1 5 5 5-5'/%3E%3C/svg%3E"); }
+  .input-clear option { color: var(--color-ink); }
   .hint { font-size: 0.9rem; color: var(--color-slate); }
   .error-text { font-size: 0.94rem; font-weight: 600; color: var(--color-alert); }
 
@@ -145,17 +150,15 @@
       .settle { animation: settle linear both; animation-timeline: view(); animation-range: cover 0% cover 70%; }
     }
   }
-  /* The curve of the globe in the logo, with a white band like its orbit. */
-  .hero-arc { clip-path: ellipse(120% 100% at 60% 100%); }
-  .hero-arc-inner { clip-path: ellipse(120% 97% at 60% 100%); }
+  /* Place names on the 3D ground, below the plane. The scene moves them. */
+  .marker { position: absolute; top: 0; left: 0; display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 6px 8px; color: #fff; font-size: 0.9rem; font-weight: 600; line-height: 1.2; white-space: nowrap; text-shadow: 0 1px 3px rgb(10 30 42 / 0.9), 0 0 12px rgb(10 30 42 / 0.6); will-change: transform; }
+  .marker::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 4px rgb(255 255 255 / 0.28), 0 1px 5px rgb(10 30 42 / 0.6); }
+  .marker[aria-current="true"] { font-size: 1.05rem; }
+  .marker[aria-current="true"]::before { background: var(--color-sky); box-shadow: 0 0 0 3px #fff, 0 0 0 9px rgb(255 255 255 / 0.28); }
+  /* Keeps the headline readable over whatever the plane is passing. */
+  .hero-shade { background: linear-gradient(rgb(6 46 72 / 0.72), rgb(6 46 72 / 0.42) 34%, rgb(6 46 72 / 0) 54%, rgb(6 46 72 / 0.35) 72%); }
   @media (min-width: 1024px) {
-    .hero-arc { clip-path: ellipse(88% 118% at 100% 42%); }
-    .hero-arc-inner { clip-path: ellipse(86.6% 118% at 100% 42%); }
-  }
-  /* On phones the map of Africa is small, so its one label grows and the airports go unnamed; the text beside it names them. */
-  @media (max-width: 1023px) {
-    .hero-hub { display: none; }
-    .hero-name { font-size: 620px; }
+    .hero-shade { background: linear-gradient(rgb(6 46 72 / 0.5), rgb(6 46 72 / 0) 22%), radial-gradient(ellipse 60% 105% at 6% 44%, rgb(6 46 72 / 0.74), rgb(6 46 72 / 0.46) 52%, rgb(6 46 72 / 0) 100%); }
   }
   /* The phone menu covers the whole screen and slides in from the side its button is on. */
   .menu[open] { animation: menu 260ms cubic-bezier(0.2, 0.7, 0.2, 1); }

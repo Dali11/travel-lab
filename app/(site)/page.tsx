@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { MapExplorer } from "@/components/explore/MapExplorer";
-import { StayRow } from "@/components/stays/StayRow";
+import { StayCard } from "@/components/stays/StayCard";
 import { BookingSteps } from "@/components/home/BookingSteps";
 import { HeroJourney, type HeroStop } from "@/components/home/HeroJourney";
 import { ServiceTickets } from "@/components/services/ServiceTickets";
@@ -35,12 +35,15 @@ export default async function Home() {
 
   return (
     <>
-      <HeroJourney arrivalPhoto="lake-sailboats" stops={HERO} destinations={catalog.destinations} search={<SearchForm destinations={catalog.destinations} short />}>
-        <h1 className="title-1">Come to Malawi, the warm heart of Africa</h1>
-        <p className="mt-3 max-w-[36ch] lg:mt-5 lg:text-xl"><span className="max-lg:hidden">Swim in Africa’s third-largest lake, meet elephants from a boat and walk in the mountains. </span>Plan it from home and we arrange it here.</p>
+      <HeroJourney stops={HERO} destinations={catalog.destinations} search={<SearchForm destinations={catalog.destinations} short />}>
+        <h1 className="display text-[clamp(2.4rem,min(1.2rem+5vw,9.2svh),5.4rem)] !leading-[0.98]">
+          {/* Broken by hand so that each line holds a whole thought. */}
+          <span className="block whitespace-nowrap">Come to Malawi, </span><span className="block whitespace-nowrap">the warm heart </span><span className="block">of Africa</span>
+        </h1>
+        <p className="mt-2.5 max-w-[46ch] text-[0.94rem] text-white/95 lg:mt-5 lg:text-xl"><span className="max-lg:hidden">Swim in Africa’s third-largest lake, meet elephants from a boat and walk in the mountains. </span>Plan it from home and we arrange it here.</p>
       </HeroJourney>
 
-      <section className="wrap mt-14 lg:mt-36">
+      <section className="wrap mt-16 lg:mt-40">
         <div className="mb-7 flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
           <h2 className="title-2 max-w-[22ch]">Ready-made trips you can book or change</h2>
           <Link href="/trips" className="link">See all {catalog.trips.length} trips</Link>
@@ -50,21 +53,32 @@ export default async function Home() {
         </div>
       </section>
 
-      <section className="on-dark relative isolate mt-20 overflow-clip py-14 text-white md:py-20">
+      <section className="on-dark relative isolate mt-24 md:mt-32 overflow-clip bg-deep py-16 text-white md:py-24">
         <div className="wrap">
           <h2 className="title-2">Two weeks in Malawi, stop by stop</h2>
-          <p className="mt-3 mb-8 max-w-[56ch] text-lg text-white/90">Watch the route, or tap any place to go there and add it to a trip of your own.</p>
+          <p className="mt-3 mb-8 max-w-[56ch] text-lg text-white/85">Watch the route, or tap any place to go there and add it to a trip of your own.</p>
           <MapExplorer destinations={catalog.destinations} tour={tourOf(catalog)} />
         </div>
       </section>
 
-      <section className="wrap mt-20">
+      <section className="wrap mt-24 md:mt-32">
+        <div className="mb-8 flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
+          <div><h2 className="title-2">Places to stay</h2><p className="mt-3 max-w-[56ch] text-lg">Photos show the kind of place each stay is in, not the lodge itself.</p></div>
+          <Link href="/stays" className="link">See all {catalog.stays.length} stays</Link>
+        </div>
+        {/* On phones the cards swipe sideways, with the next one showing at the edge. */}
+        <ul className="-mx-5 grid snap-x snap-mandatory scroll-px-5 auto-cols-[78%] grid-flow-col gap-5 overflow-x-auto px-5 pb-2 [scrollbar-width:none] sm:auto-cols-[44%] md:-mx-8 md:scroll-px-8 md:px-8 lg:mx-0 lg:auto-cols-fr lg:overflow-visible lg:px-0">
+          {stays.map((stay) => <li key={stay.slug} className="snap-start"><StayCard stay={stay} destinations={catalog.destinations} /></li>)}
+        </ul>
+      </section>
+
+      <section className="wrap mt-24 md:mt-32">
         <h2 className="title-2">How booking works</h2>
         <div className="mt-8"><BookingSteps example={exampleTrip(catalog)} /></div>
         <p className="mt-8"><Link href="/how-booking-works" className="link">Payments, changes and cancellations</Link></p>
       </section>
 
-      <section className="wrap mt-20">
+      <section className="wrap mt-24 md:mt-32">
         <div className="mb-7 flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
           <h2 className="title-2">More than the trip itself</h2>
           <Link href="/services" className="link">All services</Link>
@@ -72,7 +86,7 @@ export default async function Home() {
         <ServiceTickets headingLevel="h3" />
       </section>
 
-      <section className="wrap mt-20">
+      <section className="wrap mt-24 md:mt-32">
         <h2 className="title-2">Before you fly</h2>
         <dl className="mt-7 grid gap-x-14 md:grid-cols-2">
           {BEFORE.map((b) => (
@@ -82,14 +96,6 @@ export default async function Home() {
             </div>
           ))}
         </dl>
-      </section>
-
-      <section className="wrap mt-20">
-        <div className="mb-7 flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
-          <div><h2 className="title-2">Places to stay</h2><p className="mt-2 max-w-[56ch]">Photos show the kind of place each stay is in, not the lodge itself.</p></div>
-          <Link href="/stays" className="link">See all {catalog.stays.length} stays</Link>
-        </div>
-        {stays.map((stay) => <StayRow key={stay.slug} stay={stay} destinations={catalog.destinations} />)}
       </section>
     </>
   );
