@@ -6,8 +6,13 @@ import { HeroJourney, type HeroStop } from "@/components/home/HeroJourney";
 import { ServiceTickets } from "@/components/services/ServiceTickets";
 import { SearchForm } from "@/components/trips/SearchForm";
 import { TripCard, TripRail } from "@/components/trips/TripCard";
+import { FlightsIn } from "@/components/guide/FlightsIn";
+import { MoneyCheck } from "@/components/guide/MoneyCheck";
+import { SeasonPicker } from "@/components/guide/SeasonPicker";
+import { VisaCheck } from "@/components/guide/VisaCheck";
 import { getCatalog } from "@/lib/catalog/server";
 import { exampleTrip, tourOf } from "@/lib/catalog/view";
+import { monthOf, today } from "@/lib/dates";
 
 export const revalidate = 3600;
 
@@ -17,14 +22,6 @@ const HERO: HeroStop[] = [
   { slug: "thyolo", photo: "tea-hills", line: "Walk through tea to an old planter's house." },
   { slug: "likoma-island", photo: "lake-rocks", line: "Fly to an island with quiet beaches." },
   { slug: "nyika", photo: "highlands", line: "Hike high, open grassland in the north." },
-];
-
-/** Checked 22 December 2026. The guide has the detail and the sources. */
-const BEFORE = [
-  { title: "Getting here", text: "Fly to Lilongwe with Ethiopian Airlines through Addis Ababa, Kenya Airways through Nairobi or Airlink through Johannesburg.", href: "/guide#flights", link: "About flights" },
-  { title: "Visas", text: "Most visitors need one, including travellers from the UK, the US and Canada. You apply online before you travel, and a single-entry tourist visa was listed at US$50.", href: "/guide#visas", link: "Visa rules" },
-  { title: "When to come", text: "May to November is dry, and best for seeing animals. December to April brings rain, green hills and lower lodge rates.", href: "/guide#when", link: "Month by month" },
-  { title: "Money", text: "See prices here in dollars, euros, pounds or rand. Your quote comes in US dollars, and you will want some Malawian kwacha for markets and tips.", href: "/guide#money", link: "Cash and cards" },
 ];
 
 export default async function Home() {
@@ -87,15 +84,38 @@ export default async function Home() {
       </section>
 
       <section className="wrap mt-24 md:mt-32">
-        <h2 className="title-2">Before you fly</h2>
-        <dl className="mt-7 grid gap-x-14 md:grid-cols-2">
-          {BEFORE.map((b) => (
-            <div key={b.title} className="border-t border-line py-6">
-              <dt className="text-[1.25rem] font-bold">{b.title}</dt>
-              <dd className="mt-2 max-w-[56ch]">{b.text} <Link href={b.href} className="link whitespace-nowrap">{b.link}</Link></dd>
-            </div>
-          ))}
-        </dl>
+        <div className="mb-8 flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
+          <div><h2 className="title-2">Before you fly</h2><p className="mt-3 max-w-[52ch] text-lg">Four things to sort out from home.</p></div>
+          <Link href="/guide" className="link">Read the travel guide</Link>
+        </div>
+        <div className="grid gap-5 lg:grid-cols-12 lg:gap-6">
+          <div className="on-dark flex flex-col overflow-hidden rounded-panel bg-deep p-5 text-white md:p-8 lg:col-span-7">
+            <h3 className="display text-[1.9rem]">Getting here</h3>
+            <FlightsIn className="mt-4 flex-1" />
+            <p className="mt-3"><Link href="/guide#flights" className="link">About flights</Link></p>
+          </div>
+          <div className="flex flex-col rounded-panel border border-line p-5 md:p-8 lg:col-span-5">
+            <h3 className="display text-[1.9rem]">Visas</h3>
+            <p className="mt-2 mb-5">A single-entry tourist visa costs US$50. Online applications take about three working days.</p>
+            <VisaCheck />
+            <dl className="mt-3 grid gap-3 border-t border-line pt-4">
+              <div><dt className="font-semibold">Your passport needs</dt><dd>Six months left on it, and two blank pages.</dd></div>
+              <div><dt className="font-semibold">Coming from a yellow fever country?</dt><dd>Bring your vaccination certificate.</dd></div>
+            </dl>
+            <p className="mt-auto pt-5"><Link href="/guide#visas" className="link">Visa rules</Link></p>
+          </div>
+          <div className="flex flex-col rounded-panel border border-line p-5 md:p-8 lg:col-span-7">
+            <h3 className="display mb-5 text-[1.9rem]">When to come</h3>
+            <SeasonPicker month={monthOf(today())} />
+            <p className="mt-auto pt-3"><Link href="/guide#when" className="link">More on the seasons</Link></p>
+          </div>
+          <div className="flex flex-col rounded-panel bg-[#f1ece0] p-5 md:p-8 lg:col-span-5">
+            <h3 className="display text-[1.9rem]">Money</h3>
+            <p className="mt-2 mb-5">Your quote comes in US dollars. Bring some cash to change into kwacha for markets, tips and small places.</p>
+            <MoneyCheck rates={catalog.rates} />
+            <p className="mt-auto pt-6"><Link href="/guide#money" className="link">Cash and cards</Link></p>
+          </div>
+        </div>
       </section>
     </>
   );
